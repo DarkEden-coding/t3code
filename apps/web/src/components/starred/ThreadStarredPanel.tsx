@@ -24,7 +24,6 @@ import { useAtomCommand } from "~/state/use-atom-command";
 import { formatDayAwareTimestamp } from "~/timestampFormat";
 import { ThreadDetailsSection } from "../chat/ThreadDetailsSection";
 import {
-  THREAD_DETAILS_PANEL_ICON_CLASS,
   THREAD_DETAILS_PANEL_META_ACTION_CLASS,
   THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
 } from "../chat/threadDetailsPanelStyles";
@@ -115,8 +114,8 @@ export function ThreadStarredPanel(props: {
     >
       <div className="flex flex-col">
         {stars.length > 0 ? (
-          // About eight rows, then the list scrolls.
-          <ul className="m-0 max-h-92 list-none overflow-y-auto overscroll-contain p-0">
+          // Three rows, then the list scrolls.
+          <ul className="m-0 max-h-24 list-none overflow-y-auto overscroll-contain p-0">
             {stars.map((star) => (
               <StarredRow
                 key={star.messageId}
@@ -127,21 +126,21 @@ export function ThreadStarredPanel(props: {
           </ul>
         ) : null}
         {supportsFocus ? (
-          <label
-            className={cn(
-              "flex min-h-8 cursor-pointer items-center rounded-lg py-1.5",
-              THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
-            )}
-            data-testid="thread-focus-view-toggle"
+          <SharedTooltipTrigger
+            render={
+              <label
+                className={cn(
+                  "flex h-8 cursor-pointer items-center rounded-lg",
+                  THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
+                )}
+                data-testid="thread-focus-view-toggle"
+              />
+            }
+            label={<T>Your messages, replies and stars</T>}
           >
-            <EyeIcon aria-hidden className={THREAD_DETAILS_PANEL_ICON_CLASS} />
-            <span className="flex min-w-0 flex-1 flex-col">
-              <span className="text-sm font-medium text-foreground/80">
-                <T>Focus view</T>
-              </span>
-              <span className="truncate text-2xs text-muted-foreground">
-                <T>Your messages, replies and stars</T>
-              </span>
+            <EyeIcon aria-hidden className="size-3.5 shrink-0 text-muted-foreground" />
+            <span className="min-w-0 flex-1 truncate text-xs text-foreground/80">
+              <T>Focus view</T>
             </span>
             <Switch
               size="sm"
@@ -149,7 +148,7 @@ export function ThreadStarredPanel(props: {
               disabled={focusBusy}
               onCheckedChange={(checked) => void toggleFocus(checked)}
             />
-          </label>
+          </SharedTooltipTrigger>
         ) : null}
       </div>
     </ThreadDetailsSection>
@@ -175,7 +174,7 @@ function StarredRow({
         type="button"
         onClick={() => void navigate(starRevealNavigation(star))}
         className={cn(
-          "flex w-full cursor-pointer items-center rounded-lg py-1.5 pe-8 hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 dark:hover:bg-white/[0.08]",
+          "flex h-8 w-full cursor-pointer items-center rounded-lg pe-8 hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 dark:hover:bg-white/[0.08]",
           THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
         )}
       >
