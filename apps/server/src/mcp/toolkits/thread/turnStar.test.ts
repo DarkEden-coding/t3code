@@ -87,14 +87,14 @@ const withTool = (activeRunId: RunId | null) => {
   return { starred, layer, call };
 };
 
-it.effect("stars the caller's running turn, and a second call passes the new note", () => {
+it.effect("stars the caller's running turn, and a second call passes the new title", () => {
   const runId = RunId.make("run:turn-star");
   const { starred, layer, call } = withTool(runId);
   return Effect.gen(function* () {
-    const first = yield* call({ note: "Needs review" });
+    const first = yield* call({ title: "Needs review" });
     expect(first.isError).not.toBe(true);
     expect(first.structuredContent).toEqual({ starred: true });
-    yield* call({ note: "Ready to merge" });
+    yield* call({ title: "Ready to merge" });
     expect(starred).toEqual([
       { threadId, runId, note: "Needs review" },
       { threadId, runId, note: "Ready to merge" },
@@ -111,10 +111,10 @@ it.effect("refuses when the thread has no running turn", () => {
   }).pipe(Effect.provide(layer));
 });
 
-it.effect("rejects a note longer than the list shows", () => {
+it.effect("rejects a title longer than the list keeps", () => {
   const { starred, layer, call } = withTool(RunId.make("run:turn-star"));
   return Effect.gen(function* () {
-    const error = yield* Effect.flip(call({ note: "x".repeat(121) }));
+    const error = yield* Effect.flip(call({ title: "x".repeat(121) }));
     expect(error).toMatchObject({ _tag: "InvalidParams" });
     expect(starred).toEqual([]);
   }).pipe(Effect.provide(layer));

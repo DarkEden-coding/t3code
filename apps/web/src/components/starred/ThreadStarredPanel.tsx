@@ -170,23 +170,32 @@ function StarredRow({
 
   return (
     <li className="group/starred-row relative" data-testid="thread-starred-item">
-      <button
-        type="button"
-        onClick={() => void navigate(starRevealNavigation(star))}
-        className={cn(
-          "flex h-8 w-full cursor-pointer items-center rounded-lg pe-8 hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 dark:hover:bg-white/[0.08]",
-          THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
-        )}
+      {/* The label is cut to the row; the tooltip keeps the whole title readable. */}
+      <SharedTooltipTrigger
+        render={
+          <button
+            type="button"
+            onClick={() => void navigate(starRevealNavigation(star))}
+            data-testid="thread-starred-open"
+            className={cn(
+              "flex h-8 w-full cursor-pointer items-center rounded-lg pe-8 hover:bg-black/[0.035] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70 dark:hover:bg-white/[0.08]",
+              THREAD_DETAILS_PANEL_ROW_CONTENT_CLASS,
+            )}
+          />
+        }
+        label={detail}
       >
         <StarIcon aria-hidden className="size-3.5 shrink-0 fill-warning text-warning" />
-        <span className="min-w-0 flex-1 truncate text-sm text-foreground/80">{detail}</span>
+        <span className="min-w-0 flex-1 truncate text-sm text-foreground/80" data-starred-label>
+          {detail}
+        </span>
         <time
           dateTime={star.starredAt}
           className="shrink-0 text-2xs text-muted-foreground tabular-nums"
         >
           {formatDayAwareTimestamp(star.starredAt, timestampFormat, undefined, undefined, m)}
         </time>
-      </button>
+      </SharedTooltipTrigger>
       {onRemove ? (
         <SharedTooltipTrigger
           render={

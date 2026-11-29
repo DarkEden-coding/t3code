@@ -46,7 +46,7 @@ change: what it does, which upstream files it touches, and what must survive a m
 
 ## Starred turns
 
-- Agents call `t3_turn_star` (thread toolkit, optional `note`) to star their running turn; the star lands
+- Agents call `t3_turn_star` (thread toolkit, optional `title`, stored as the star's `note`) to star their running turn; the star lands
   on the turn's final assistant message when the run ends. The user stars or unstars a turn's final
   message from its hover bar, and sees the thread's stars in the "Starred" section of the thread details
   panel (count, per-item remove, Clear all for that thread). No notifications.

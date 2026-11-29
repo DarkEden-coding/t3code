@@ -356,7 +356,7 @@ export const layer = McpToolAccess.toLayer(ThreadToolkit, {
           message: "This thread has no running turn to star.",
         });
       yield* (yield* TurnStars.TurnStarService)
-        .starRun({ threadId: caller.id, runId: caller.activeRunId, note: input.note })
+        .starRun({ threadId: caller.id, runId: caller.activeRunId, note: input.title })
         .pipe(Effect.mapError(unavailable));
       return { starred: true as const };
     }),
