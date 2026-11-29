@@ -265,8 +265,8 @@ const SubmitOutputTool = Tool.make("t3_submit_output", {
 const TurnStarTool = Tool.make("t3_turn_star", {
   ...commandTool,
   description:
-    "Put this turn's final reply on the user's Starred list. Only when the user or their instructions ask for stars here. `note`: a short label; calling again replaces it.",
-  parameters: Schema.Struct({ note: Schema.optional(TurnStarNote) }),
+    "Put this turn's final reply on the user's Starred list. Only when the user or their instructions ask for stars here. `title`: the row's label, 3–4 short words, at most ~20 characters; longer text is cut with …. Without it the row shows the reply's first line. Calling again replaces it.",
+  parameters: Schema.Struct({ title: Schema.optional(TurnStarNote) }),
   success: Schema.Struct({ starred: Schema.Literal(true) }),
   dependencies: [...commandTool.dependencies, TurnStarService.TurnStarService],
 })
