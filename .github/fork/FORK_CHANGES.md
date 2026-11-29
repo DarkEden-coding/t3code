@@ -49,7 +49,8 @@ change: what it does, which upstream files it touches, and what must survive a m
 - Agents call `t3_turn_star` (thread toolkit, optional `title`, stored as the star's `note`) to star their running turn; the star lands
   on the turn's final assistant message when the run ends. The user stars or unstars a turn's final
   message from its hover bar, and sees the thread's stars in the "Starred" section of the thread details
-  panel (count, per-item remove, Clear all for that thread). No notifications.
+  panel (count, per-item remove, Clear all for that thread). No notifications. Each row's time column
+  shortens with age (time, "Yest", weekday, then date); the row tooltip keeps the title and full time.
 - New files: `packages/contracts/src/turnStar.ts` (schemas, `turnStars.*` RPCs, 200-star cap),
   `apps/server/src/turnStars/TurnStarService.ts`, web `components/starred/*` and `state/turnStars.ts`.
 - Small hooks in upstream files: contracts `rpc.ts` (spreads `TURN_STAR_WS_METHODS` and `TurnStarRpcs`),
@@ -58,7 +59,7 @@ change: what it does, which upstream files it touches, and what must survive a m
   `ServerEnvironment.ts`, thread `tools.ts`/`handlers.ts`, `ClaudeAdapterV2.ts` read-only list,
   `agentContextBudget.json`; shared `t3McpToolPresentation.ts` and its `Copy`; client-runtime
   `rpc/client.ts`, `state/server.ts`, `work-log/t3ToolSentences.ts`; web `ThreadDetailsPanel.tsx` and
-  `threadDetailsItems.ts` (the `starred` item), `TimelineAssistantRows.tsx` (star button), `ChatView.tsx` and `AssistantCitationSource.tsx`
+  `threadDetailsItems.ts` (the `starred` item), `timestampFormat.ts` (appended `formatCompactDayTimestamp`), `TimelineAssistantRows.tsx` (star button), `ChatView.tsx` and `AssistantCitationSource.tsx`
   (`revealOnly` reuses the citation reveal to scroll to a starred message); i18n keys appended.
 - Must survive: `turn_stars` is created at runtime by `ensureTurnStarTable`, not a numbered migration.
   `TurnStarService` is a `Context.Reference` so upstream test harnesses need no fork mock; production

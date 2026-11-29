@@ -477,3 +477,49 @@ export function formatExpiresInLabel(
   if (seconds > 0) parts.push(secondsLabel(seconds, resolve));
   return expiresIn(parts);
 }
+
+const compactDateFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+function formatCompactDatePart(
+  date: Date,
+  options: Intl.DateTimeFormatOptions,
+  locale: string | undefined,
+  timeZone: string | undefined,
+): string {
+  const cacheKey = `${JSON.stringify(options)}:${locale ?? ""}:${timeZone ?? "UTC"}`;
+  let formatter = compactDateFormatterCache.get(cacheKey);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, { ...options, timeZone: timeZone ?? "UTC" });
+    compactDateFormatterCache.set(cacheKey, formatter);
+  }
+  return formatter.format(timeZone ? date : wallClockAsUtc(date));
+}
+
+/** A narrow label: the time today, "Yest", a weekday within the week, then the date. */
+export function formatCompactDayTimestamp(
+  isoDate: string,
+  timestampFormat: TimestampFormat,
+  nowMs: number = Date.now(),
+  timeZone?: string,
+  resolve: MessageResolver = m,
+): string {
+  const date = parseTimestampDate(isoDate);
+  if (!date) return "";
+  const today = calendarDay(new Date(nowMs), timeZone);
+  const day = calendarDay(date, timeZone);
+  const dayDiff = today.index - day.index;
+
+  if (dayDiff <= 0) return formatTime(date, timestampFormat, timeZone);
+  if (dayDiff === 1) {
+    return resolve(msg("Yest", { $context: "short for yesterday, in a narrow time column" }));
+  }
+  if (dayDiff < 7) {
+    return formatCompactDatePart(date, { weekday: "short" }, getActiveLocale(), timeZone);
+  }
+  return formatCompactDatePart(
+    date,
+    day.year === today.year ? numericDateOptions : { ...numericDateOptions, year: "2-digit" },
+    timestampLocale,
+    timeZone,
+  );
+}

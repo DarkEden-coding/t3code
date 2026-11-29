@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vite-plus/test";
 
 import {
   formatChatTimestampTooltip,
+  formatCompactDayTimestamp,
   formatDateTimeTimestamp,
   formatDayAwareTimestamp,
   formatUpcomingTimestamp,
@@ -126,6 +127,48 @@ describe("timestamps after the system time zone changes", () => {
     process.env.TZ = "Asia/Bangkok";
     expect(formatChatTimestampTooltip(monthEnd, "12-hour")).toBe(
       `${timeIn(monthEnd, "Asia/Bangkok")}, 1st November 2026`,
+    );
+  });
+});
+
+describe("compact day timestamps", () => {
+  const zone = "America/New_York";
+  // Sunday, November 29, 2026 at 10:00 AM in New York.
+  const now = Date.parse("2026-11-29T15:00:00.000Z");
+  const compact = (iso: string, nowMs = now) =>
+    formatCompactDayTimestamp(iso, "12-hour", nowMs, zone);
+  const dateIn = (iso: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(undefined, { ...options, timeZone: zone }).format(new Date(iso));
+
+  it("switches from the time to Yest at local midnight", () => {
+    expect(compact("2026-11-29T05:00:00.000Z")).toMatch(/^12:00\sAM$/);
+    expect(compact("2026-11-29T04:59:00.000Z")).toBe("Yest");
+  });
+
+  it("shows a weekday through six days and the date from exactly seven", () => {
+    expect(compact("2026-11-27T15:00:00.000Z")).toBe("Fri");
+    expect(compact("2026-11-23T05:00:00.000Z")).toBe("Mon");
+    const sevenDaysAgo = "2026-11-22T23:00:00.000Z";
+    expect(compact(sevenDaysAgo)).toBe(dateIn(sevenDaysAgo, { month: "numeric", day: "numeric" }));
+  });
+
+  it("adds a two-digit year only once the year differs", () => {
+    const newYear = Date.parse("2027-01-02T15:00:00.000Z");
+    expect(compact("2026-12-31T15:00:00.000Z", newYear)).toBe("Thu");
+    const lastYear = "2026-12-20T15:00:00.000Z";
+    expect(compact(lastYear, newYear)).toBe(
+      dateIn(lastYear, { month: "numeric", day: "numeric", year: "2-digit" }),
+    );
+    const sameYear = "2026-01-05T15:00:00.000Z";
+    expect(compact(sameYear)).toBe(dateIn(sameYear, { month: "numeric", day: "numeric" }));
+  });
+
+  it("follows the system zone when none is given", () => {
+    using _zone = useTimeZone(zone);
+    expect(formatCompactDayTimestamp("2026-11-29T04:59:00.000Z", "12-hour", now)).toBe("Yest");
+    process.env.TZ = "Asia/Bangkok";
+    expect(formatCompactDayTimestamp("2026-11-29T04:59:00.000Z", "12-hour", now)).toMatch(
+      /^11:59\sAM$/,
     );
   });
 });
