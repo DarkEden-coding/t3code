@@ -21,7 +21,7 @@ import {
   useThreadTurnStars,
 } from "~/state/turnStars";
 import { useAtomCommand } from "~/state/use-atom-command";
-import { formatDayAwareTimestamp } from "~/timestampFormat";
+import { formatChatTimestampTooltip, formatCompactDayTimestamp } from "~/timestampFormat";
 import { ThreadDetailsSection } from "../chat/ThreadDetailsSection";
 import {
   THREAD_DETAILS_PANEL_META_ACTION_CLASS,
@@ -170,7 +170,7 @@ function StarredRow({
 
   return (
     <li className="group/starred-row relative" data-testid="thread-starred-item">
-      {/* The label is cut to the row; the tooltip keeps the whole title readable. */}
+      {/* The row cuts the label and shortens the time; the tooltip keeps both whole. */}
       <SharedTooltipTrigger
         render={
           <button
@@ -183,7 +183,14 @@ function StarredRow({
             )}
           />
         }
-        label={detail}
+        label={
+          <>
+            <span className="block">{detail}</span>
+            <span className="block text-muted-foreground">
+              {formatChatTimestampTooltip(star.starredAt, timestampFormat, m)}
+            </span>
+          </>
+        }
       >
         <StarIcon aria-hidden className="size-3.5 shrink-0 fill-warning text-warning" />
         <span className="min-w-0 flex-1 truncate text-sm text-foreground/80" data-starred-label>
@@ -193,7 +200,7 @@ function StarredRow({
           dateTime={star.starredAt}
           className="shrink-0 text-2xs text-muted-foreground tabular-nums"
         >
-          {formatDayAwareTimestamp(star.starredAt, timestampFormat, undefined, undefined, m)}
+          {formatCompactDayTimestamp(star.starredAt, timestampFormat, undefined, undefined, m)}
         </time>
       </SharedTooltipTrigger>
       {onRemove ? (
