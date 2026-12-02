@@ -48,13 +48,13 @@ export function AssistantStarButton({
       toastManager.add(
         stackedThreadToast({
           type: "error",
-          title: gt("Could not update the star"),
+          title: gt`Could not update the star`,
           description: String(squashAtomCommandFailure(result)),
         }),
       );
     }
   };
-  const label = starred ? gt("Remove star") : gt("Star this response");
+  const label = starred ? gt`Remove star` : gt`Star this response`;
 
   return (
     <SharedTooltipTrigger

@@ -24,7 +24,7 @@ export function FocusViewPill({ threadRef }: { readonly threadRef: ScopedThreadR
       }
       label={<T>Focus view shows your messages, replies and stars. Click to show everything.</T>}
     >
-      {gt("Focus · {count} hidden", { count: hidden })}
+      {gt`Focus · ${{ count: hidden }} hidden`}
     </SharedTooltipTrigger>
   );
 }

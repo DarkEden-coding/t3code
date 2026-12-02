@@ -9,8 +9,8 @@ import {
   type ScheduledTaskWatchStatus,
 } from "@t3tools/contracts";
 import * as Schema from "effect/Schema";
-import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import { mFallback, msg, part, plural } from "gt-i18n";
+import type { M } from "gt-i18n";
 
 import { parseFilterDrafts, type WebhookFilterDraft } from "./scheduledTaskWebhook.ts";
 
@@ -71,7 +71,7 @@ export function watchScheduleFromDraft(
   draft: WatchDraft,
   everyMs: number,
   filterDrafts: ReadonlyArray<WebhookFilterDraft>,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ):
   | { readonly schedule: Extract<ScheduledTaskUpsertSchedule, { readonly type: "watch" }> }
   | { readonly error: string } {
@@ -81,7 +81,7 @@ export function watchScheduleFromDraft(
   if (!Number.isInteger(timeoutMs) || timeoutMs < 1000 || timeoutMs > MAX_WATCH_TIMEOUT_MS) {
     return {
       error: resolve(
-        msg("Enter a timeout from 1 to {max} seconds.", { max: MAX_WATCH_TIMEOUT_MS / 1000 }),
+        msg`Enter a timeout from 1 to ${{ max: MAX_WATCH_TIMEOUT_MS / 1000 }} seconds.`,
       ),
     };
   }
@@ -90,12 +90,12 @@ export function watchScheduleFromDraft(
     decodeWatchFilter,
     ({ number, op }) =>
       op === "exists"
-        ? resolve(msg("Filter {number} needs a path.", { number }))
+        ? resolve(msg`Filter ${{ number }} needs a path.`)
         : op === "in"
-          ? resolve(msg("Filter {number} needs a path and at least one value.", { number }))
+          ? resolve(msg`Filter ${{ number }} needs a path and at least one value.`)
           : op === "matches"
-            ? resolve(msg("Filter {number} needs a path and a valid regex.", { number }))
-            : resolve(msg("Filter {number} needs a path and a value.", { number })),
+            ? resolve(msg`Filter ${{ number }} needs a path and a valid regex.`)
+            : resolve(msg`Filter ${{ number }} needs a path and a value.`),
     resolve,
   );
   if ("error" in parsed) return parsed;
@@ -105,14 +105,14 @@ export function watchScheduleFromDraft(
     if (!ENV_NAME.test(name) || env.some((entry) => entry.name === name)) {
       return {
         error: resolve(
-          msg("Variable names use letters, digits and underscores, once each: {name}", {
+          msg`Variable names use letters, digits and underscores, once each: ${{
             name: name === "" ? "?" : name,
-          }),
+          }}`,
         ),
       };
     }
     if (variable.value === "" && !variable.stored) {
-      return { error: resolve(msg("Give {name} a value.", { name })) };
+      return { error: resolve(msg`Give ${{ name }} a value.`) };
     }
     env.push(
       variable.value === "" ? { name } : { name, value: variable.value, secret: variable.secret },
@@ -138,13 +138,16 @@ export function watchScheduleFromDraft(
 /** A watch task's failure line, or null while its polls succeed. */
 export function formatWatchFailure(
   watch: ScheduledTaskWatchStatus | undefined,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): string | null {
   if (watch?.lastError == null) return null;
   return resolve(
-    msg("{count, plural, one {Last poll failed} other {# polls failed in a row}}: {error}", {
-      count: watch.consecutiveFailures,
-      error: watch.lastError,
-    }),
+    msg`${plural(
+      { count: watch.consecutiveFailures },
+      {
+        one: "Last poll failed",
+        other: part`${{ count: watch.consecutiveFailures }} polls failed in a row`,
+      },
+    )}: ${{ error: watch.lastError }}`,
   );
 }

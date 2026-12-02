@@ -70,7 +70,7 @@ export function useSetThreadFocusView() {
     toastManager.add(
       stackedThreadToast({
         type: "error",
-        title: gt("Could not change focus view"),
+        title: gt`Could not change focus view`,
         description: String(squashAtomCommandFailure(result)),
       }),
     );

@@ -8,7 +8,7 @@ import {
 import * as Option from "effect/Option";
 import * as Schema from "effect/Schema";
 import { mFallback, msg } from "gt-i18n";
-import type { MFunctionType } from "gt-i18n/types";
+import type { M } from "gt-i18n";
 
 export const DEFAULT_WEBHOOK_PROMPT = "Handle this webhook:\n{{body}}";
 
@@ -98,10 +98,10 @@ export function parseFilterDrafts<Filter>(
   drafts: ReadonlyArray<WebhookFilterDraft>,
   decode: (input: unknown) => Option.Option<Filter>,
   rowError: (row: { readonly number: number; readonly op: ScheduledTaskWebhookFilterOp }) => string,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): { readonly filters: ReadonlyArray<Filter> } | { readonly error: string } {
   if (drafts.length > MAX_WEBHOOK_FILTERS) {
-    return { error: resolve(msg("Use at most {max} filters.", { max: MAX_WEBHOOK_FILTERS })) };
+    return { error: resolve(msg`Use at most ${{ max: MAX_WEBHOOK_FILTERS }} filters.`) };
   }
   const filters: Filter[] = [];
   for (const [index, draft] of drafts.entries()) {
@@ -114,32 +114,24 @@ export function parseFilterDrafts<Filter>(
 
 export function parseWebhookFilterDrafts(
   drafts: ReadonlyArray<WebhookFilterDraft>,
-  resolve: MFunctionType = mFallback,
+  resolve: M = mFallback,
 ): { readonly filters: ReadonlyArray<ScheduledTaskWebhookFilter> } | { readonly error: string } {
   return parseFilterDrafts(
     drafts,
     decodeWebhookFilter,
     ({ number, op }) =>
       op === "exists"
-        ? resolve(msg("Filter {number} needs a path under body, headers or query.", { number }))
+        ? resolve(msg`Filter ${{ number }} needs a path under body, headers or query.`)
         : op === "in"
           ? resolve(
-              msg(
-                "Filter {number} needs a path under body, headers or query, and at least one value.",
-                { number },
-              ),
+              msg`Filter ${{ number }} needs a path under body, headers or query, and at least one value.`,
             )
           : op === "matches"
             ? resolve(
-                msg(
-                  "Filter {number} needs a path under body, headers or query, and a valid regex.",
-                  { number },
-                ),
+                msg`Filter ${{ number }} needs a path under body, headers or query, and a valid regex.`,
               )
             : resolve(
-                msg("Filter {number} needs a path under body, headers or query, and a value.", {
-                  number,
-                }),
+                msg`Filter ${{ number }} needs a path under body, headers or query, and a value.`,
               ),
     resolve,
   );

@@ -27,11 +27,11 @@ function WatchEnvRows(props: {
         <View key={variable.id}>
           <View className="flex-row items-center gap-3 border-t border-border-subtle px-4 pt-3">
             <Text className="min-w-0 flex-1 text-sm text-foreground-muted">
-              {gt("Variable {number}", { number: index + 1 })}
+              {gt`Variable ${{ number: index + 1 }}`}
             </Text>
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={gt("Remove variable {number}", { number: index + 1 })}
+              accessibilityLabel={gt`Remove variable ${{ number: index + 1 }}`}
               disabled={props.disabled}
               hitSlop={8}
               onPress={() => props.onChange(props.env.filter((entry) => entry.id !== variable.id))}
@@ -41,7 +41,7 @@ function WatchEnvRows(props: {
             </Pressable>
           </View>
           <FormField
-            label={gt("Variable {number} name", { number: index + 1 })}
+            label={gt`Variable ${{ number: index + 1 }} name`}
             value={variable.name}
             // oxlint-disable-next-line t3code/no-untranslated-copy -- an environment variable name
             placeholder="SLACK_TOKEN"
@@ -50,9 +50,9 @@ function WatchEnvRows(props: {
             onChange={(name) => update(variable.id, { name })}
           />
           <FormField
-            label={gt("Variable {number} value", { number: index + 1 })}
+            label={gt`Variable ${{ number: index + 1 }} value`}
             value={variable.value}
-            placeholder={variable.stored ? gt("Stored") : undefined}
+            placeholder={variable.stored ? gt`Stored` : undefined}
             secureTextEntry={variable.secret}
             plain
             disabled={props.disabled}
@@ -63,7 +63,7 @@ function WatchEnvRows(props: {
               <T>Secret</T>
             </Text>
             <ThemedSwitch
-              accessibilityLabel={gt("Secret")}
+              accessibilityLabel={gt`Secret`}
               value={variable.secret}
               disabled={props.disabled || (variable.stored && variable.value === "")}
               onValueChange={(secret) => update(variable.id, { secret })}
@@ -103,24 +103,16 @@ export function ScheduledTaskWatchFields(props: {
   const gt = useGT();
   const set = (patch: Partial<WatchDraft>) => props.onChange((watch) => ({ ...watch, ...patch }));
   const modes = [
-    { id: "items", title: gt("New items") },
-    { id: "value", title: gt("A changed value") },
+    { id: "items", title: gt`New items` },
+    { id: "value", title: gt`A changed value` },
   ] as const;
   return (
     <>
       <Text className="border-t border-border-subtle px-4 py-3 text-sm text-foreground-muted">
-        {gt(
-          "The command runs in the project folder without a model. The first poll records what it sees; later polls run the prompt only when that changes. Use {items}, {count}, {value} or {previous} in the prompt.",
-          {
-            items: "{{items}}",
-            count: "{{items.length}}",
-            value: "{{value}}",
-            previous: "{{previous}}",
-          },
-        )}
+        {gt`The command runs in the project folder without a model. The first poll records what it sees; later polls run the prompt only when that changes. Use ${{ items: "{{items}}" }}, ${{ count: "{{items.length}}" }}, ${{ value: "{{value}}" }} or ${{ previous: "{{previous}}" }} in the prompt.`}
       </Text>
       <FormField
-        label={gt("Command")}
+        label={gt`Command`}
         value={props.watch.command}
         placeholder="./scripts/list-dms.sh"
         plain
@@ -129,7 +121,7 @@ export function ScheduledTaskWatchFields(props: {
         onChange={(command) => set({ command })}
       />
       <SelectRow
-        label={gt("Run the prompt for")}
+        label={gt`Run the prompt for`}
         value={modes.find((mode) => mode.id === props.watch.mode)?.title ?? ""}
         actions={modes.map((mode) => ({
           id: mode.id,
@@ -142,9 +134,9 @@ export function ScheduledTaskWatchFields(props: {
         borderTop
       />
       <FormField
-        label={props.watch.mode === "items" ? gt("List path") : gt("Value path")}
+        label={props.watch.mode === "items" ? gt`List path` : gt`Value path`}
         value={props.watch.path}
-        placeholder={gt("Whole output")}
+        placeholder={gt`Whole output`}
         plain
         disabled={props.disabled}
         borderTop
@@ -152,7 +144,7 @@ export function ScheduledTaskWatchFields(props: {
       />
       {props.watch.mode === "items" ? (
         <FormField
-          label={gt("Item id path")}
+          label={gt`Item id path`}
           value={props.watch.idPath}
           placeholder="id"
           plain
@@ -162,7 +154,7 @@ export function ScheduledTaskWatchFields(props: {
         />
       ) : null}
       <FormField
-        label={gt("Poll every (minutes)")}
+        label={gt`Poll every (minutes)`}
         value={props.intervalMinutes}
         keyboardType="decimal-pad"
         disabled={props.disabled}
@@ -170,7 +162,7 @@ export function ScheduledTaskWatchFields(props: {
         onChange={props.onIntervalChange}
       />
       <FormField
-        label={gt("Time out after (seconds)")}
+        label={gt`Time out after (seconds)`}
         value={props.watch.timeoutSeconds}
         keyboardType="number-pad"
         disabled={props.disabled}

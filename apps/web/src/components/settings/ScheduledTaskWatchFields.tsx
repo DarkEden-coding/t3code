@@ -52,7 +52,7 @@ function WatchEnvField({
         <div key={variable.id} className="flex items-center gap-2">
           <div className="grid w-40 shrink-0 grid-cols-1">
             <Input
-              aria-label={gt("Variable {number} name", { number: index + 1 })}
+              aria-label={gt`Variable ${{ number: index + 1 }} name`}
               // oxlint-disable-next-line t3code/no-untranslated-copy -- an environment variable name
               placeholder="SLACK_TOKEN"
               value={variable.name}
@@ -61,10 +61,10 @@ function WatchEnvField({
           </div>
           <div className="grid min-w-0 flex-1 grid-cols-1">
             <Input
-              aria-label={gt("Variable {number} value", { number: index + 1 })}
+              aria-label={gt`Variable ${{ number: index + 1 }} value`}
               type={variable.secret ? "password" : "text"}
               autoComplete="off"
-              placeholder={variable.stored ? gt("Stored") : ""}
+              placeholder={variable.stored ? gt`Stored` : ""}
               value={variable.value}
               onChange={(event) => update(variable.id, { value: event.target.value })}
             />
@@ -83,7 +83,7 @@ function WatchEnvField({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={gt("Remove variable {number}", { number: index + 1 })}
+            aria-label={gt`Remove variable ${{ number: index + 1 }}`}
             onClick={() => onChange(env.filter((entry) => entry.id !== variable.id))}
           >
             <Trash2Icon />
@@ -110,15 +110,7 @@ export function ScheduledTaskWatchFields({
   return (
     <div className="space-y-4">
       <p className="text-xs text-muted-foreground">
-        {gt(
-          "The command runs in the project folder without a model. The first poll records what it sees; later polls run the prompt only when that changes. Use {items}, {count}, {value} or {previous} in the prompt.",
-          {
-            items: "{{items}}",
-            count: "{{items.length}}",
-            value: "{{value}}",
-            previous: "{{previous}}",
-          },
-        )}
+        {gt`The command runs in the project folder without a model. The first poll records what it sees; later polls run the prompt only when that changes. Use ${{ items: "{{items}}" }}, ${{ count: "{{items.length}}" }}, ${{ value: "{{value}}" }} or ${{ previous: "{{previous}}" }} in the prompt.`}
       </p>
       <div className="space-y-1.5">
         <Label htmlFor="scheduled-task-watch-command">
@@ -136,7 +128,7 @@ export function ScheduledTaskWatchFields({
           <T>Run the prompt for</T>
         </Label>
         <ToggleGroup
-          aria-label={gt("What counts as a change")}
+          aria-label={gt`What counts as a change`}
           value={[watch.mode]}
           onValueChange={(values) => {
             const mode = values[0];
@@ -154,11 +146,11 @@ export function ScheduledTaskWatchFields({
       <div className="flex flex-wrap gap-3">
         <div className="min-w-0 flex-1 space-y-1.5">
           <Label htmlFor="scheduled-task-watch-path">
-            {watch.mode === "items" ? gt("List path") : gt("Value path")}
+            {watch.mode === "items" ? gt`List path` : gt`Value path`}
           </Label>
           <Input
             id="scheduled-task-watch-path"
-            placeholder={gt("Whole output")}
+            placeholder={gt`Whole output`}
             value={watch.path}
             onChange={(event) => onChange({ ...watch, path: event.target.value })}
           />

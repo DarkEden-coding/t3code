@@ -11,24 +11,24 @@ export const THREAD_DETAILS_ITEMS = [
   { id: "gitActions", label: msg("Git actions"), defaultVisible: true },
   {
     id: "changes",
-    label: msg("Changes", { $context: "thread details item: version control changes" }),
+    label: msg({ context: "thread details item: version control changes" })`Changes`,
     defaultVisible: true,
   },
   {
     id: "servers",
-    label: msg("Servers", { $context: "thread details item: running dev servers" }),
+    label: msg({ context: "thread details item: running dev servers" })`Servers`,
     defaultVisible: true,
   },
   { id: "automations", label: msg("Automations"), defaultVisible: true },
   {
     id: "lineage",
-    label: msg("Lineage", { $context: "thread details item: parent and child agents" }),
+    label: msg({ context: "thread details item: parent and child agents" })`Lineage`,
     defaultVisible: true,
   },
   { id: "sideChats", label: msg("Side chats"), defaultVisible: true },
   {
     id: "starred",
-    label: msg("Starred and focus view", { $context: "thread details item" }),
+    label: msg({ context: "thread details item" })`Starred and focus view`,
     defaultVisible: true,
   },
   { id: "tasks", label: msg("Agent tasks"), defaultVisible: false },
@@ -36,7 +36,7 @@ export const THREAD_DETAILS_ITEMS = [
   { id: "context", label: msg("Context window"), defaultVisible: false },
   {
     id: "machineLoad",
-    label: msg("Machine load", { $context: "thread details item: CPU, memory and disk use" }),
+    label: msg({ context: "thread details item: CPU, memory and disk use" })`Machine load`,
     defaultVisible: false,
   },
 ] as const;
@@ -94,12 +94,12 @@ export const THREAD_DETAILS_BLOCKS = [
   {
     id: "starred",
     group: null,
-    label: msg("Starred and focus view", { $context: "thread details item" }),
+    label: msg({ context: "thread details item" })`Starred and focus view`,
   },
   {
     id: "servers",
     group: null,
-    label: msg("Servers", { $context: "thread details item: running dev servers" }),
+    label: msg({ context: "thread details item: running dev servers" })`Servers`,
   },
   { id: "automations", group: null, label: msg("Automations") },
   { id: "relationships", group: null, label: msg("Lineage and side chats") },
@@ -109,7 +109,7 @@ export const THREAD_DETAILS_BLOCKS = [
   {
     id: "machineLoad",
     group: null,
-    label: msg("Machine load", { $context: "thread details item: CPU, memory and disk use" }),
+    label: msg({ context: "thread details item: CPU, memory and disk use" })`Machine load`,
   },
 ] as const;
 

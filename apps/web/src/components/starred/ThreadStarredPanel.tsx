@@ -7,7 +7,7 @@ import {
 import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import { useNavigate } from "@tanstack/react-router";
 import { EyeIcon, StarIcon, XIcon } from "lucide-react";
-import { T, useGT, useMessages } from "gt-react";
+import { part, plural, T, useGT, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { requestConfirmDialog } from "~/confirmDialog";
@@ -71,17 +71,20 @@ export function ThreadStarredPanel(props: {
       input: { threadId: star.threadId, messageId: star.messageId, starred: false },
     });
   const remove = async (star: EnvironmentTurnStar) =>
-    reportFailure(gt("Could not update the stars"), await unstar(star));
+    reportFailure(gt`Could not update the stars`, await unstar(star));
   const clearAll = async () => {
-    const message = gt(
-      "{count, plural, one {Clear {count} starred message in this thread?} other {Clear all {count} starred messages in this thread?}}",
+    const message = gt`${plural(
       { count: stars.length },
-    );
+      {
+        one: part`Clear ${{ count: stars.length }} starred message in this thread?`,
+        other: part`Clear all ${{ count: stars.length }} starred messages in this thread?`,
+      },
+    )}`;
     const confirmed =
       (await requestConfirmDialog(message, { variant: "destructive" })) ?? window.confirm(message);
     if (!confirmed) return;
     // Per message, so an older server's clear-all can never reach other threads' stars.
-    for (const star of stars) reportFailure(gt("Could not update the stars"), await unstar(star));
+    for (const star of stars) reportFailure(gt`Could not update the stars`, await unstar(star));
   };
   const toggleFocus = async (focusView: boolean) => {
     setFocusBusy(true);
@@ -94,8 +97,8 @@ export function ThreadStarredPanel(props: {
       headingId="thread-details-starred-heading"
       title={
         stars.length > 0
-          ? gt("Starred · {count}", { count: stars.length })
-          : gt("Starred", { $context: "thread details section" })
+          ? gt`Starred · ${{ count: stars.length }}`
+          : gt({ context: "thread details section" })`Starred`
       }
       showHeading={stars.length > 0}
       data-thread-starred-panel
@@ -166,7 +169,7 @@ function StarredRow({
   const m = useMessages();
   const navigate = useNavigate();
   const timestampFormat = useClientSettings((settings) => settings.timestampFormat);
-  const detail = star.note ?? (star.preview || gt("(empty response)"));
+  const detail = star.note ?? (star.preview || gt`(empty response)`);
 
   return (
     <li className="group/starred-row relative" data-testid="thread-starred-item">
@@ -208,7 +211,7 @@ function StarredRow({
           render={
             <button
               type="button"
-              aria-label={gt("Remove star")}
+              aria-label={gt`Remove star`}
               onClick={onRemove}
               data-testid="thread-starred-remove"
               className="absolute end-1.5 top-1/2 inline-flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-md text-muted-foreground opacity-0 hover:bg-black/[0.06] hover:text-foreground focus-visible:opacity-100 group-hover/starred-row:opacity-100 pointer-coarse:opacity-100 dark:hover:bg-white/[0.1]"

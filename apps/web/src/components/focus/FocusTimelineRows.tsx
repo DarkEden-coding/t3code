@@ -1,6 +1,6 @@
 import { scopeThreadRef } from "@t3tools/client-runtime/environment";
 import { ChevronDownIcon, ChevronRightIcon } from "lucide-react";
-import { T, useGT, Var } from "gt-react";
+import { part, plural, T, useGT, Var } from "gt-react";
 import { use } from "react";
 
 import { useQuietThreadShell } from "../../state/entities";
@@ -29,18 +29,18 @@ function useFocusSourceTitle(source: FocusSource): string {
       return (
         shell?.title.trim() ||
         source.title?.trim() ||
-        gt("Agent", { $context: "sender of a message from another agent" })
+        gt({ context: "sender of a message from another agent" })`Agent`
       );
     case "task":
-      return taskTitle ?? gt("Scheduled task");
+      return taskTitle ?? gt`Scheduled task`;
     case "watch":
-      return gt("Watcher", { $context: "focus view: what woke the agent" });
+      return gt({ context: "focus view: what woke the agent" })`Watcher`;
     case "background":
-      return gt("Background task", { $context: "focus view: what woke the agent" });
+      return gt({ context: "focus view: what woke the agent" })`Background task`;
     case "t3code":
       return "T3 Code";
     case "agent":
-      return gt("Agent", { $context: "sender of a message from another agent" });
+      return gt({ context: "sender of a message from another agent" })`Agent`;
   }
 }
 
@@ -60,7 +60,7 @@ function FocusSourceList({ sources }: { readonly sources: ReadonlyArray<FocusSou
           <FocusSourceTitle source={source} />
         </span>
       ))}
-      {more > 0 ? ` ${gt("+{count} more", { count: more })}` : null}
+      {more > 0 ? ` ${gt`+${{ count: more }} more`}` : null}
     </>
   );
 }
@@ -85,18 +85,23 @@ export function FocusHiddenTimelineRow({ row }: { readonly row: FocusHiddenRow }
   const toggle = useToggleFocusRun(row.threadKey);
   const label = row.expanded
     ? row.count === 0
-      ? gt("Agent activity", { $context: "focus view: an opened run with no messages" })
-      : gt("{count, plural, one {{count} agent message} other {{count} agent messages}}", {
-          count: row.count,
-        })
-    : row.count === 0
-      ? gt("Agent activity hidden")
-      : gt(
-          "{count, plural, one {{count} agent message hidden} other {{count} agent messages hidden}}",
+      ? gt({ context: "focus view: an opened run with no messages" })`Agent activity`
+      : gt`${plural(
+          { count: row.count },
           {
-            count: row.count,
+            one: part`${{ count: row.count }} agent message`,
+            other: part`${{ count: row.count }} agent messages`,
           },
-        );
+        )}`
+    : row.count === 0
+      ? gt`Agent activity hidden`
+      : gt`${plural(
+          { count: row.count },
+          {
+            one: part`${{ count: row.count }} agent message hidden`,
+            other: part`${{ count: row.count }} agent messages hidden`,
+          },
+        )}`;
   if (row.expanded) {
     return (
       <div
