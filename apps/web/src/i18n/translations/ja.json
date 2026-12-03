@@ -4824,20 +4824,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "このターンにスターを付けています",
-        "completed": "このターンにスターを付けました",
-        "failed": "このターンにスターを付けられませんでした",
-        "declined": "このターンへのスターを拒否しました",
-        "stopped": "このターンへのスターを停止しました",
-        "other": "このターンにスターを付けています"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5356,7 +5342,6 @@
   "b8f026420851a65e": "スレッドの内容を検索",
   "5f92fd5ae0997594": "スレッドの移動を読み取る",
   "51dba0dc3fafe4af": "スレッドを整理",
-  "596b374d281006ea": "このターンにスターを付ける",
   "aabc7679b1936396": "T3 スレッドのメタデータを更新",
   "bfe15d7f26aa7012": "ワークスペースのブランチを一覧表示",
   "509b376752a0aaac": "プレビュータブを一覧表示",
@@ -5719,7 +5704,6 @@
   "3b920b9d4a91546f": "期限切れ",
   "8cdd7f00d12998d9": "まもなく期限切れ",
   "6d29eb163aa86dc7": [["duration"], " 後に期限切れ"],
-  "ba04749d55406c7f": "昨日",
   "33097b99f6ffff3b": "このファイルはこのコンピューターでは利用できません。",
   "5e082ee6394012c0": "ファイルをドラッグできません",
   "e053282fe38fdc95": "バージョンが一致しません。クライアントとサーバーを同じ T3 Code バージョンに揃えてください。",
@@ -10624,7 +10608,7 @@
   "aa3c0b142e86e0b7": "変更",
   "89b47ad6c14843e3": "サーバー",
   "bc3eb65b3b8e1dd9": "系譜",
-  "7b3814664ecc7da6": "Starred and focus view",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "エージェントのタスク",
   "8adb8d5bf0dd8021": "マシンの負荷",
   "65ffeb57c792abf4": "系譜とサイドチャット",
@@ -11965,7 +11949,10 @@
   ],
   "2418e32afde270c2": "Collapse",
   "a7431a7e3a187518": ["Focus · ", ["count"], " hidden"],
-  "227088370792e8d9": "Focus view shows your messages, replies and stars. Click to show everything.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Focus view",
   "d9c6b54ae1abd0c7": "Could not change focus view",
   "d498e8e9a32fe62b": "サーバーに接続できませんでした。",
   "0f6d03b1323bca27": "問題が発生しました。もう一度お試しください。",
@@ -20644,28 +20631,6 @@
     " をインストールしてください。"
   ],
   "9e415f0ae5ad30e1": "プロバイダーの更新が中断されました",
-  "8f57beb0cc05815e": "スターを更新できませんでした",
-  "1d7d98e7abf5434d": "スターを外す",
-  "bf311c826b590531": "この回答にスターを付ける",
-  "89ca316152a6ac4c": "スター付き。クリックするとスターを外します",
-  "da95ac6c50ddbd0d": "この回答にスターを付ける",
-  "ccbb7ed8b70c2b6a": "スターを更新できませんでした",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Clear ", ["count"], " starred message in this thread?"],
-        "other": ["Clear all ", ["count"], " starred messages in this thread?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Starred · ", ["count"]],
-  "4a31fa7fd26fb39c": "Starred",
-  "7f485d3cbfd284c9": "すべて外す",
-  "fd9a19379e97709a": "Your messages, replies and stars",
-  "6affa075e55ea8a4": "Focus view",
-  "a438ccea82a8dcbf": "完了。スター付きから外す",
   "aed147971ae54e39": "コピーできませんでした",
   "6f1987ad33d55517": [["label"], " の彩度と明度"],
   "7370efcc114209eb": [["label"], " の彩度"],

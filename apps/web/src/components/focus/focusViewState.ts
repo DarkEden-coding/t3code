@@ -1,5 +1,5 @@
 import { useAtomSet, useAtomValue } from "@effect/atom-react";
-import { parseScopedThreadKey, scopedThreadKey } from "@t3tools/client-runtime/environment";
+import { scopedThreadKey } from "@t3tools/client-runtime/environment";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/models";
 import type { ScopedThreadRef } from "@t3tools/contracts";
 import { Atom } from "effect/reactivity";
@@ -15,7 +15,6 @@ import { useServerConfigs } from "../../state/entities";
 import { threadEnvironment } from "../../state/threads";
 import { useOrchestrationCommand } from "../../state/use-orchestration-command";
 import { stackedThreadToast, toastManager } from "../ui/toast";
-import { useStarredMessageIds } from "../../state/turnStars";
 import type { MessagesTimelineRow } from "../chat/MessagesTimeline.logic";
 import {
   deriveFocusTimelineRows,
@@ -93,7 +92,6 @@ export function useFocusHiddenCount(threadRef: ScopedThreadRef): number {
 
 interface FocusRowsState {
   readonly source: ReadonlyArray<MessagesTimelineRow> | null;
-  readonly starred: ReadonlySet<string> | null;
   readonly expanded: ReadonlySet<string> | null;
   readonly threadKey: string | null;
   readonly result: FocusTimelineResult;
@@ -104,13 +102,9 @@ export function useFocusTimelineRows(
   rows: MessagesTimelineRow[],
   threadKey: string | null,
 ): MessagesTimelineRow[] {
-  const starred = useStarredMessageIds(
-    threadKey === null ? null : (parseScopedThreadKey(threadKey)?.environmentId ?? null),
-  );
   const expanded = useAtomValue(threadKey === null ? NO_KEYS_ATOM : expandedRunKeysAtom(threadKey));
   const [state, setState] = useState<FocusRowsState>({
     source: null,
-    starred: null,
     expanded: null,
     threadKey: null,
     result: { rows: [], hiddenCount: 0 },
@@ -120,13 +114,11 @@ export function useFocusTimelineRows(
     result = { rows, hiddenCount: 0 };
   } else if (
     state.source !== rows ||
-    state.starred !== starred ||
     state.expanded !== expanded ||
     state.threadKey !== threadKey
   ) {
     const next = deriveFocusTimelineRows(rows, {
       threadKey,
-      starredMessageIds: starred,
       expandedRunKeys: expanded,
     });
     const previousById = new Map(state.result.rows.map((row) => [row.id, row]));
@@ -144,7 +136,7 @@ export function useFocusTimelineRows(
     result = unchanged
       ? { rows: state.result.rows, hiddenCount: next.hiddenCount }
       : { rows: stableRows, hiddenCount: next.hiddenCount };
-    setState({ source: rows, starred, expanded, threadKey, result });
+    setState({ source: rows, expanded, threadKey, result });
   }
   const setHiddenCount = useAtomSet(hiddenCountAtom(threadKey ?? ""));
   const hiddenCount = result.hiddenCount;

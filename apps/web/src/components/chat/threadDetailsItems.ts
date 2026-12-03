@@ -27,8 +27,8 @@ export const THREAD_DETAILS_ITEMS = [
   },
   { id: "sideChats", label: msg("Side chats"), defaultVisible: true },
   {
-    id: "starred",
-    label: msg({ context: "thread details item" })`Starred and focus view`,
+    id: "focusView",
+    label: msg({ context: "thread details item" })`Focus view`,
     defaultVisible: true,
   },
   { id: "tasks", label: msg("Agent tasks"), defaultVisible: false },
@@ -92,9 +92,9 @@ export const THREAD_DETAILS_BLOCKS = [
   { id: "git", group: "versionControl", label: msg("Git actions") },
   { id: "repositories", group: "versionControl", label: msg("Repositories") },
   {
-    id: "starred",
+    id: "focusView",
     group: null,
-    label: msg({ context: "thread details item" })`Starred and focus view`,
+    label: msg({ context: "thread details item" })`Focus view`,
   },
   {
     id: "servers",

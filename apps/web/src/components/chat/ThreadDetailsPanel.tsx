@@ -25,7 +25,7 @@ import { ThreadAutomationsPanel } from "./ThreadAutomationsPanel";
 import { ThreadRelationshipsPanel } from "./ThreadRelationshipsControl";
 import { ThreadRepositorySections } from "./ThreadRepositorySections";
 import { ThreadServersPanel } from "./ThreadServersPanel";
-import { ThreadStarredPanel } from "../starred/ThreadStarredPanel";
+import { ThreadFocusViewPanel } from "../focus/ThreadFocusViewPanel";
 import {
   ThreadDetailsContext,
   ThreadDetailsUsage,
@@ -288,9 +288,9 @@ export function ThreadDetailsPanel(props: ThreadDetailsPanelProps) {
               showActions={visible.gitActions}
             />
           ) : null,
-          starred:
-            density === "full" && !props.draftId && visible.starred ? (
-              <ThreadStarredPanel environmentId={props.environmentId} threadId={props.threadId} />
+          focusView:
+            density === "full" && !props.draftId && visible.focusView ? (
+              <ThreadFocusViewPanel environmentId={props.environmentId} threadId={props.threadId} />
             ) : null,
           servers:
             density === "full" && !props.draftId && visible.servers ? (

@@ -5196,20 +5196,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "Markiere diese Runde mit einem Stern",
-        "completed": "Diese Runde mit einem Stern markiert",
-        "failed": "Diese Runde konnte nicht markiert werden",
-        "declined": "Markieren dieser Runde abgelehnt",
-        "stopped": "Markieren dieser Runde gestoppt",
-        "other": "Markiere diese Runde mit einem Stern"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5728,7 +5714,6 @@
   "b8f026420851a65e": "Thread-Inhalte durchsuchen",
   "5f92fd5ae0997594": "Thread-Übertragungen lesen",
   "51dba0dc3fafe4af": "Thread organisieren",
-  "596b374d281006ea": "Diese Runde markieren",
   "aabc7679b1936396": "Metadaten des T3-Threads aktualisieren",
   "bfe15d7f26aa7012": "Branches des Arbeitsbereichs auflisten",
   "509b376752a0aaac": "Vorschau-Tabs auflisten",
@@ -6111,7 +6096,6 @@
   "3b920b9d4a91546f": "Abgelaufen",
   "8cdd7f00d12998d9": "Läuft gleich ab",
   "6d29eb163aa86dc7": ["Läuft in ", ["duration"], " ab"],
-  "ba04749d55406c7f": "Gestern",
   "33097b99f6ffff3b": "Die Datei ist auf diesem Computer nicht verfügbar.",
   "5e082ee6394012c0": "Datei kann nicht gezogen werden",
   "e053282fe38fdc95": "Versionskonflikt. Bringe Client und Server auf dieselbe T3-Code-Version.",
@@ -11253,7 +11237,7 @@
   "aa3c0b142e86e0b7": "Änderungen",
   "89b47ad6c14843e3": "Server",
   "bc3eb65b3b8e1dd9": "Abstammung",
-  "7b3814664ecc7da6": "Starred and focus view",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "Aufgaben des Agenten",
   "8adb8d5bf0dd8021": "Rechnerauslastung",
   "65ffeb57c792abf4": "Herkunft und Nebenchats",
@@ -12627,7 +12611,10 @@
   ],
   "2418e32afde270c2": "Collapse",
   "a7431a7e3a187518": ["Focus · ", ["count"], " hidden"],
-  "227088370792e8d9": "Focus view shows your messages, replies and stars. Click to show everything.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Focus view",
   "d9c6b54ae1abd0c7": "Could not change focus view",
   "d498e8e9a32fe62b": "Der Server ist nicht erreichbar.",
   "0f6d03b1323bca27": "Etwas ist schiefgelaufen. Versuche es erneut.",
@@ -21623,28 +21610,6 @@
     " erneut über die Update-Schaltfläche."
   ],
   "9e415f0ae5ad30e1": "Anbieter-Update unterbrochen",
-  "8f57beb0cc05815e": "Der Stern konnte nicht aktualisiert werden",
-  "1d7d98e7abf5434d": "Stern entfernen",
-  "bf311c826b590531": "Diese Antwort markieren",
-  "89ca316152a6ac4c": "Markiert. Klicke, um den Stern zu entfernen",
-  "da95ac6c50ddbd0d": "Diese Antwort markieren",
-  "ccbb7ed8b70c2b6a": "Die Sterne konnten nicht aktualisiert werden",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Clear ", ["count"], " starred message in this thread?"],
-        "other": ["Clear all ", ["count"], " starred messages in this thread?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Starred · ", ["count"]],
-  "4a31fa7fd26fb39c": "Starred",
-  "7f485d3cbfd284c9": "Alle entfernen",
-  "fd9a19379e97709a": "Your messages, replies and stars",
-  "6affa075e55ea8a4": "Focus view",
-  "a438ccea82a8dcbf": "Erledigt. Aus „Markiert“ entfernen",
   "aed147971ae54e39": "Kopieren fehlgeschlagen",
   "6f1987ad33d55517": ["Sättigung und Helligkeit von ", ["label"]],
   "7370efcc114209eb": ["Sättigung von ", ["label"]],

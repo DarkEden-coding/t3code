@@ -5164,20 +5164,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "Ajout de ce tour aux favoris",
-        "completed": "Ce tour a été ajouté aux favoris",
-        "failed": "Impossible d’ajouter ce tour aux favoris",
-        "declined": "Ajout de ce tour aux favoris refusé",
-        "stopped": "Ajout de ce tour aux favoris arrêté",
-        "other": "Ajout de ce tour aux favoris"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5696,7 +5682,6 @@
   "b8f026420851a65e": "Rechercher dans le contenu des fils",
   "5f92fd5ae0997594": "Lire les transferts de fil",
   "51dba0dc3fafe4af": "Organiser un fil",
-  "596b374d281006ea": "Ajouter ce tour aux favoris",
   "aabc7679b1936396": "Mettre à jour les métadonnées d’un fil T3",
   "bfe15d7f26aa7012": "Lister les branches de l’espace de travail",
   "509b376752a0aaac": "Lister les onglets d’aperçu",

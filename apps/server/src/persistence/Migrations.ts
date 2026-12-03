@@ -423,5 +423,8 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
       "Database migration history diverges from this build; recorded migration ids are skipped, not reconciled by name.",
     ).pipe(Effect.annotateLogs({ divergent }));
   }
+  // Fork: drops the retired starred-turns table. Not a numbered migration, so it can't take
+  // upstream's next migration id; keep it through upstream merges.
+  yield* sql`DROP TABLE IF EXISTS turn_stars`;
   return executedMigrations;
 });

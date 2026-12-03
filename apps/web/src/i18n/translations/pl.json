@@ -5836,20 +5836,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "Oznaczanie tej tury gwiazdką",
-        "completed": "Oznaczono tę turę gwiazdką",
-        "failed": "Nie udało się oznaczyć tej tury gwiazdką",
-        "declined": "Odrzucono oznaczenie tej tury gwiazdką",
-        "stopped": "Zatrzymano oznaczanie tej tury gwiazdką",
-        "other": "Oznaczanie tej tury gwiazdką"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -6368,7 +6354,6 @@
   "b8f026420851a65e": "Przeszukaj treść wątku",
   "5f92fd5ae0997594": "Przeczytaj transfery wątków",
   "51dba0dc3fafe4af": "Zorganizuj wątek",
-  "596b374d281006ea": "Oznacz tę turę gwiazdką",
   "aabc7679b1936396": "Zaktualizuj metadane wątku T3",
   "bfe15d7f26aa7012": "Wyświetl listę gałęzi workspace",
   "509b376752a0aaac": "Wyświetl listę kart podglądu",
@@ -6758,7 +6743,6 @@
   "3b920b9d4a91546f": "Wygasło",
   "8cdd7f00d12998d9": "Wygasa za chwilę",
   "6d29eb163aa86dc7": ["Wygasa za ", ["duration"]],
-  "ba04749d55406c7f": "Wczoraj",
   "33097b99f6ffff3b": "Plik jest niedostępny na tym komputerze.",
   "5e082ee6394012c0": "Nie można przeciągnąć pliku",
   "e053282fe38fdc95": "Niezgodność wersji. Zsynchronizuj klienta i serwer do tej samej wersji T3 Code.",
@@ -12130,7 +12114,7 @@
   "aa3c0b142e86e0b7": "Zmiany",
   "89b47ad6c14843e3": "Serwery",
   "bc3eb65b3b8e1dd9": "Pochodzenie",
-  "7b3814664ecc7da6": "Oznaczone gwiazdką i widok skupienia",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "Zadania agenta",
   "8adb8d5bf0dd8021": "Obciążenie maszyny",
   "65ffeb57c792abf4": "Pochodzenie i czaty poboczne",
@@ -13569,7 +13553,10 @@
   ],
   "2418e32afde270c2": "Zwiń",
   "a7431a7e3a187518": ["Skupienie · ukryto ", ["count"]],
-  "227088370792e8d9": "Widok skupienia pokazuje Twoje wiadomości, odpowiedzi i gwiazdki. Kliknij, aby pokazać wszystko.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Widok skupienia",
   "d9c6b54ae1abd0c7": "Nie udało się zmienić widoku skupienia",
   "d498e8e9a32fe62b": "Nie udało się połączyć z serwerem.",
   "0f6d03b1323bca27": "Coś poszło nie tak. Spróbuj ponownie.",
@@ -23161,34 +23148,6 @@
     " ponownie z przycisku aktualizacji."
   ],
   "9e415f0ae5ad30e1": "Aktualizacja dostawcy przerwana",
-  "8f57beb0cc05815e": "Nie udało się zaktualizować gwiazdki",
-  "1d7d98e7abf5434d": "Usuń gwiazdkę",
-  "bf311c826b590531": "Oznacz tę odpowiedź gwiazdką",
-  "89ca316152a6ac4c": "Oznaczono gwiazdką. Kliknij, aby usunąć gwiazdkę",
-  "da95ac6c50ddbd0d": "Oznacz tę odpowiedź gwiazdką",
-  "ccbb7ed8b70c2b6a": "Nie udało się zaktualizować gwiazdek",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Wyczyścić ", ["count"], " wiadomość oznaczoną gwiazdką w tym wątku?"],
-        "few": ["Wyczyścić wszystkie ", ["count"], " wiadomości oznaczone gwiazdką w tym wątku?"],
-        "many": [
-          "Wyczyścić wszystkie ",
-          ["count"],
-          " wiadomości oznaczonych gwiazdką w tym wątku?"
-        ],
-        "other": ["Wyczyścić wszystkie ", ["count"], " wiadomości oznaczonej gwiazdką w tym wątku?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Oznaczone gwiazdką · ", ["count"]],
-  "4a31fa7fd26fb39c": "Oznaczone gwiazdką",
-  "7f485d3cbfd284c9": "Wyczyść wszystko",
-  "fd9a19379e97709a": "Twoje wiadomości, odpowiedzi i gwiazdki",
-  "6affa075e55ea8a4": "Widok skupienia",
-  "a438ccea82a8dcbf": "Gotowe. Usuń z oznaczonych gwiazdką",
   "aed147971ae54e39": "Nie udało się skopiować",
   "6f1987ad33d55517": ["Nasycenie i jasność: ", ["label"]],
   "7370efcc114209eb": ["Nasycenie: ", ["label"]],
