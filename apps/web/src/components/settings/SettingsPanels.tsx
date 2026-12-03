@@ -553,6 +553,10 @@ export function useSettingsRestore(onRestored?: () => void) {
     ...(settings.sidebarWorkingShelfEnabled !== DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled
       ? [gt`Working section`]
       : []),
+    ...(settings.sidebarHideLaunchedUnderPins !==
+    DEFAULT_UNIFIED_SETTINGS.sidebarHideLaunchedUnderPins
+      ? [gt`Launched threads under pins`]
+      : []),
     ...(settings.sidebarAutoSettleAfterDays !== DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays
       ? [gt`Auto-settle inactive threads`]
       : []),
@@ -750,6 +754,7 @@ export function useSettingsRestore(onRestored?: () => void) {
       sidebarProjectGroupingMode: DEFAULT_UNIFIED_SETTINGS.sidebarProjectGroupingMode,
       sidebarProjectSortOrder: DEFAULT_UNIFIED_SETTINGS.sidebarProjectSortOrder,
       sidebarWorkingShelfEnabled: DEFAULT_UNIFIED_SETTINGS.sidebarWorkingShelfEnabled,
+      sidebarHideLaunchedUnderPins: DEFAULT_UNIFIED_SETTINGS.sidebarHideLaunchedUnderPins,
       sidebarAutoSettleAfterDays: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleAfterDays,
       sidebarAutoSettleKeepPullRequests: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleKeepPullRequests,
       sidebarAutoSettleOnMerge: DEFAULT_UNIFIED_SETTINGS.sidebarAutoSettleOnMerge,
@@ -996,6 +1001,35 @@ export function GeneralSettingsPanel() {
                 updateSettings({ sidebarWorkingShelfEnabled: Boolean(checked) })
               }
               aria-label={gt`Working section`}
+            />
+          }
+        />
+        <SettingsRow
+          {...setting("launched-under-pins")}
+          description={
+            <T>Show threads a pinned thread launched only under it, not also in the thread list.</T>
+          }
+          resetAction={
+            settings.sidebarHideLaunchedUnderPins !==
+            DEFAULT_UNIFIED_SETTINGS.sidebarHideLaunchedUnderPins ? (
+              <SettingResetButton
+                ariaLabel={gt`Reset launched threads under pins to default`}
+                onClick={() =>
+                  updateSettings({
+                    sidebarHideLaunchedUnderPins:
+                      DEFAULT_UNIFIED_SETTINGS.sidebarHideLaunchedUnderPins,
+                  })
+                }
+              />
+            ) : null
+          }
+          control={
+            <Switch
+              checked={settings.sidebarHideLaunchedUnderPins}
+              onCheckedChange={(checked) =>
+                updateSettings({ sidebarHideLaunchedUnderPins: Boolean(checked) })
+              }
+              aria-label={gt`Launched threads under pins`}
             />
           }
         />

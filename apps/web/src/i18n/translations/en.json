@@ -22107,5 +22107,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Launched threads under pins",
+  "4de5b086de471fdf": "Reset launched threads under pins to default",
+  "f72aa69ac050b8ef": "Show threads a pinned thread launched only under it, not also in the thread list.",
+  "e18b7679699c3f6e": "pinned agent launched spawned child workers hide duplicate sidebar",
+  "eea200a1bede92b3": [["count"], " waiting"],
+  "a1e4eeb797a9170a": [["count"], " done"],
+  "4af26deafc330aa9": [["count"], " settled"],
+  "3ff0021357f66579": ["Threads launched by ", ["title"]],
+  "88d8c2e463d08035": [["count"], " more in Settled"]
 }

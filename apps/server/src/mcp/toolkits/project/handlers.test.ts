@@ -273,6 +273,7 @@ it.effect(
       });
       expect(belowCeiling.launched[0]?.runtimeMode).toBe("approval-required");
       expect(belowCeiling.launched[0]?.initialMessage?.senderThreadId).toBeUndefined();
+      expect(belowCeiling.launched[0]?.launchedBy).toBeUndefined();
       expect(belowCeiling.launched[0]?.generateTitle).toBeUndefined();
       expect(belowCeiling.launched[0]?.titleRenamed).toBe(true);
 
@@ -414,7 +415,7 @@ it.effect("a launch steps an inherited mode down to the provider's, and refuses 
   }),
 );
 
-it.effect("a worker launched by a thread starts with that thread's tool overrides", () =>
+it.effect("a worker launched by a thread records it and starts with its tool overrides", () =>
   Effect.gen(function* () {
     const launched: Array<ThreadLaunch.ThreadLaunchInput> = [];
     const toolOverrides = { mcpServers: { github: true }, skills: { "grill-me": false } };
@@ -447,6 +448,9 @@ it.effect("a worker launched by a thread starts with that thread's tool override
       .pipe(Stream.unwrap, Stream.runCollect, Effect.provide(dependencies));
 
     expect(launched[0]?.toolOverrides).toEqual(toolOverrides);
+    // Recorded on the thread, not only on a first message, so a launch without one counts.
+    expect(launched[0]?.initialMessage).toBeUndefined();
+    expect(launched[0]?.launchedBy).toBe("thread:bot");
   }),
 );
 

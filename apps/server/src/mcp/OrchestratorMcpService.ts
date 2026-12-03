@@ -3590,6 +3590,7 @@ const make = Effect.gen(function* () {
                   ...(parent.thread.linkOrigin === undefined
                     ? {}
                     : { linkOrigin: parent.thread.linkOrigin }),
+                  launchedBy: scope.thread.threadId,
                   ...(initialMessage === undefined ? {} : { initialMessage }),
                 })
                 .pipe(

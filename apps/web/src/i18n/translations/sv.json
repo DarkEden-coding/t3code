@@ -3421,7 +3421,7 @@
     ]
   ],
   "a70213a92747bc79": [["count"], " arbetar"],
-  "5cd31e4a180d5252": [["count"], " klara"],
+  "5cd31e4a180d5252": [["count"], " färdiga"],
   "b68af0dcf56ec1c2": [["count"], " misslyckades"],
   "6b5f4968cdc321b8": [["count"], " stoppade"],
   "b0ae5317e8dcfc58": [["count"], " inaktiva"],
@@ -22268,5 +22268,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Startade trådar under fästa",
+  "4de5b086de471fdf": "Återställ startade trådar under fästa till standard",
+  "f72aa69ac050b8ef": "Visa trådar som en fäst tråd har startat bara under den, inte också i trådlistan.",
+  "e18b7679699c3f6e": "fäst agent startad skapad underordnade arbetare dölj dubblett sidofält",
+  "eea200a1bede92b3": [["count"], " väntar"],
+  "a1e4eeb797a9170a": [["count"], " klara"],
+  "4af26deafc330aa9": [["count"], " klara"],
+  "3ff0021357f66579": ["Trådar startade av ", ["title"]],
+  "88d8c2e463d08035": [["count"], " till under Klara"]
 }

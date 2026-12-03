@@ -83,6 +83,7 @@ import {
   ThreadListV2SnoozedShelfHeader,
   ThreadListV2WorkingShelfHeader,
 } from "../threads/thread-list-v2-items";
+import { ThreadListV2LaunchedBlock } from "../threads/thread-list-v2-launched";
 import { useThreadRowProviderInstanceResolver } from "../threads/thread-provider-instance";
 import { useOpenThreadPullRequests } from "../threads/use-open-thread-pull-requests";
 import type { ThreadPrPresentation } from "../../state/thread-pr-presentation";
@@ -429,6 +430,7 @@ export function HomeScreen(props: HomeScreenProps) {
     items: threadListV2Items,
     contentOnlyThreadKeys,
     olderSettledShelf,
+    toggleLaunched,
   } = useThreadListV2({
     threads: props.threads,
     pendingTasks: props.pendingTasks,
@@ -508,6 +510,19 @@ export function HomeScreen(props: HomeScreenProps) {
         />
       );
     }
+    if (item.type === "v2-launched") {
+      return (
+        <ThreadListV2LaunchedBlock
+          group={item.group}
+          expanded={item.expanded}
+          rootKey={item.rootKey}
+          pane={sidebarSurface ? "sidebar" : "screen"}
+          selectedThreadKey={selectedThreadKey}
+          onToggle={toggleLaunched}
+          onSelectThread={selectThread}
+        />
+      );
+    }
     if (item.type === "v2-working-shelf") {
       return (
         <ThreadListV2WorkingShelfHeader
@@ -541,7 +556,7 @@ export function HomeScreen(props: HomeScreenProps) {
     const thread = item.item.thread;
     const rowPermissions =
       rowPermissionsByEnvironmentId.get(thread.environmentId) ?? DEFAULT_THREAD_ROW_PERMISSIONS;
-    return (
+    const row = (
       <ThreadListV2Row
         rowLayout={rowLayout}
         pane={sidebarSurface ? "sidebar" : "screen"}
@@ -620,6 +635,8 @@ export function HomeScreen(props: HomeScreenProps) {
         activationKey={item.key}
       />
     );
+    // A launched thread that needs you sits inset under the pinned thread that launched it.
+    return item.item.inset === true ? <View className="pl-4">{row}</View> : row;
   };
   const v2KeyExtractor = (item: ThreadListV2ListItem) => item.key;
 

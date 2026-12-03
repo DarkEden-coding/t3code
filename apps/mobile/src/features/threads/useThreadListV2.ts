@@ -2,7 +2,7 @@ import type { OlderSettledScope } from "@t3tools/client-runtime/state/threads";
 import type { EnvironmentId } from "@t3tools/contracts";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { useLocale, useMessages } from "gt-react-native";
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 
 import { scopedProjectKey } from "../../lib/scopedEntities";
 import { useOlderSettledShelf, useOlderSettledShelfGrowth } from "../../state/olderSettledShelf";
@@ -89,6 +89,14 @@ export function useThreadListV2(input: {
 }) {
   // Rows hold resolved text, so two builds of an unchanged row compare equal; a language switch rebuilds them.
   const messages = useMessages();
+  // Per session, so the list always starts with launched threads showing.
+  const [launchedCollapsed, setLaunchedCollapsed] = useState<ReadonlySet<string>>(() => new Set());
+  const toggleLaunched = (rootKey: string) =>
+    setLaunchedCollapsed((current) => {
+      const next = new Set(current);
+      if (!next.delete(rootKey)) next.add(rootKey);
+      return next;
+    });
   const { threads, workingShelfEnabled } = input;
   const layoutTime = useMemo(
     () => threadListV2LayoutTime({ threads, now: input.now, searchQuery: input.searchQuery }),
@@ -251,6 +259,7 @@ export function useThreadListV2(input: {
         queuedThreadKeys: input.queuedThreadKeys,
         moveAvailability,
         shelfPreferencesLoading: !input.shelfPreferencesLoaded,
+        launchedCollapsed,
         resolve: messages,
       }),
     [
@@ -264,10 +273,11 @@ export function useThreadListV2(input: {
       input.queuedThreadKeys,
       moveAvailability,
       input.shelfPreferencesLoaded,
+      launchedCollapsed,
       messages,
     ],
   );
-  return { layout, items, contentOnlyThreadKeys, olderSettledShelf };
+  return { layout, items, contentOnlyThreadKeys, olderSettledShelf, toggleLaunched };
 }
 
 /** The list's scope per environment: its projects there, or every project. */

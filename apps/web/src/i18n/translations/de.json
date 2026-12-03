@@ -22472,5 +22472,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Gestartete Threads unter Anheftungen",
+  "4de5b086de471fdf": "Gestartete Threads unter Anheftungen auf Standard zurücksetzen",
+  "f72aa69ac050b8ef": "Threads, die ein angehefteter Thread gestartet hat, nur darunter zeigen, nicht auch in der Threadliste.",
+  "e18b7679699c3f6e": "angeheftet Agent gestartet erzeugt Unterthreads Worker ausblenden doppelt Seitenleiste",
+  "eea200a1bede92b3": [["count"], " warten"],
+  "a1e4eeb797a9170a": [["count"], " fertig"],
+  "4af26deafc330aa9": [["count"], " erledigt"],
+  "3ff0021357f66579": ["Von ", ["title"], " gestartete Threads"],
+  "88d8c2e463d08035": [["count"], " weitere unter Erledigt"]
 }

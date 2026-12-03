@@ -22513,5 +22513,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Fils lancés sous les épingles",
+  "4de5b086de471fdf": "Réinitialiser les fils lancés sous les épingles",
+  "f72aa69ac050b8ef": "Afficher les fils lancés par un fil épinglé uniquement sous celui-ci, et non aussi dans la liste des fils.",
+  "e18b7679699c3f6e": "épinglé agent lancé créé enfants workers masquer doublon barre latérale",
+  "eea200a1bede92b3": [["count"], " en attente"],
+  "a1e4eeb797a9170a": [["count"], " terminés"],
+  "4af26deafc330aa9": [["count"], " clos"],
+  "3ff0021357f66579": ["Fils lancés par ", ["title"]],
+  "88d8c2e463d08035": [["count"], " de plus dans Clos"]
 }

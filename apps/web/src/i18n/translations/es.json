@@ -22404,5 +22404,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Hilos iniciados bajo los fijados",
+  "4de5b086de471fdf": "Restablecer hilos iniciados bajo los fijados",
+  "f72aa69ac050b8ef": "Mostrar los hilos que inició un hilo fijado solo debajo de él, no también en la lista de hilos.",
+  "e18b7679699c3f6e": "fijado agente iniciado creado hijos trabajadores ocultar duplicado barra lateral",
+  "eea200a1bede92b3": [["count"], " en espera"],
+  "a1e4eeb797a9170a": [["count"], " terminados"],
+  "4af26deafc330aa9": [["count"], " resueltos"],
+  "3ff0021357f66579": ["Hilos iniciados por ", ["title"]],
+  "88d8c2e463d08035": [["count"], " más en Resueltos"]
 }

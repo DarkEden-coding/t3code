@@ -451,6 +451,10 @@
       "types": "./src/state/subagentRuntime.ts",
       "default": "./src/state/subagentRuntime.ts"
     },
+    "./state/launched-threads": {
+      "types": "./src/state/launchedThreads.ts",
+      "default": "./src/state/launchedThreads.ts"
+    },
     "./state/thread-sort": {
       "types": "./src/state/threadSort.ts",
       "default": "./src/state/threadSort.ts"
