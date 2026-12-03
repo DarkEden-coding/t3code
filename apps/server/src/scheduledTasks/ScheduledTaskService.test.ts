@@ -1411,6 +1411,7 @@ it.effect.each([
               }),
               NodeCrypto.layer,
               Scheduler.layer,
+              Layer.mock(CommandWatcher.CommandWatcher)({}),
             ),
           ),
         );

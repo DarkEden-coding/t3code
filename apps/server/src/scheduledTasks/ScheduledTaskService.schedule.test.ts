@@ -568,6 +568,7 @@ it.effect("a fixed-time slot fires once when the wall clock steps back during it
       }),
       Layer.mock(ThreadManagementService.ThreadManagementService)({}),
       Layer.mock(SecretRequests.SecretRequests)({}),
+      Layer.mock(CommandWatcher.CommandWatcher)({}),
     );
     yield* Effect.gen(function* () {
       const service = yield* ScheduledTaskService.ScheduledTaskService;
