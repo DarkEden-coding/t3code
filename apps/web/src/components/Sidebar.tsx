@@ -39,6 +39,10 @@ import {
 } from "@t3tools/client-runtime/state/thread-inbox";
 import { activeThreadSortKey, sortSettledThreads } from "@t3tools/client-runtime/state/thread-sort";
 import {
+  groupLaunchedThreads,
+  type LaunchedThreadGroup,
+} from "@t3tools/client-runtime/state/launched-threads";
+import {
   nextShownOrder,
   threadSearchMatchKey,
   threadSearchSubject,
@@ -195,6 +199,7 @@ import {
   sidebarFolderExpansionKeys,
   buildBulkTitleRegenerationContextMenuItem,
   buildBulkUnpinContextMenuItem,
+  classifyLaunchedThread,
   deleteSelectedThreadEntries,
   ADD_PROJECT_SCOPE_ITEM_VALUE,
   filterSidebarProjectScopeItems,
@@ -277,7 +282,9 @@ import {
   usePromotingDraftThreadKeys,
 } from "../composerDraftStore";
 import { useShownThreadRouteTarget } from "../hooks/useShownThreadRouteTarget";
+import { SidebarLaunchedThreads } from "./sidebar/SidebarLaunchedThreads";
 import {
+  InsetThreadRow,
   SidebarSearchResultRow,
   SortableThreadRow,
   type SidebarProviderEntry,
@@ -431,6 +438,23 @@ function resolveDraggedOrders(input: {
   };
 }
 
+/** A pinned thread's launched threads show under it, so the regular list skips them. */
+function withoutLaunchedMembers<
+  P extends {
+    readonly activeThreads: readonly EnvironmentThreadShell[];
+    readonly workingThreads: readonly EnvironmentThreadShell[];
+  },
+>(partition: P, groups: ReadonlyMap<string, LaunchedThreadGroup<EnvironmentThreadShell>>): P {
+  if (groups.size === 0) return partition;
+  const listed = (thread: EnvironmentThreadShell) =>
+    ![...groups.values()].some((group) => group.memberKeys.has(threadShellKey(thread)));
+  return {
+    ...partition,
+    activeThreads: partition.activeThreads.filter(listed),
+    workingThreads: partition.workingThreads.filter(listed),
+  };
+}
+
 function routeThreadOnly(
   threads: readonly EnvironmentThreadShell[],
   routeThreadKey: string | null,
@@ -509,7 +533,8 @@ function useSidebarThreads(input: {
   const settledVisibleCount =
     settledTail.scopeKey === projectScopeKey ? settledTail.count : SETTLED_TAIL_INITIAL_COUNT;
 
-  const partition = partitionSidebarThreads({
+  const hideLaunchedUnderPins = useClientSettings((s) => s.sidebarHideLaunchedUnderPins);
+  const fullPartition = partitionSidebarThreads({
     threads,
     scopedProjectKeys,
     delegatedUnderParent,
@@ -520,6 +545,14 @@ function useSidebarThreads(input: {
     sortActiveBySend: folderGroups !== null,
     clockKey: `${nowMinute}:${snoozeWakeClock}:${inboxReturnsVersion}`,
   });
+  const launchedGroups = groupLaunchedThreads({
+    threads,
+    roots: fullPartition.pinnedThreads,
+    classify: classifyLaunchedThread,
+  });
+  const partition = hideLaunchedUnderPins
+    ? withoutLaunchedMembers(fullPartition, launchedGroups)
+    : fullPartition;
 
   const { pinnedThreads, activeThreads, workingThreads, snoozedThreads, settledThreads } =
     partition;
@@ -604,6 +637,7 @@ function useSidebarThreads(input: {
   return {
     ...partition,
     threads,
+    launchedGroups,
     workingShelfEnabled,
     searchableThreads: [
       ...pinnedThreads,
@@ -1367,6 +1401,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   const {
     workingShelfEnabled,
     pinnedThreads,
+    launchedGroups,
     draggableThreadKeys,
     activeReorderableThreadKeys,
     activeThreads,
@@ -3631,6 +3666,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      // A launched thread that needs you, inset under its pinned launcher.
+                      inset = false,
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
@@ -3644,9 +3681,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         : isCard
                           ? "card"
                           : "slim";
+                      const Row = inset ? InsetThreadRow : SortableThreadRow;
                       return (
-                        <SortableThreadRow
-                          key={threadKey}
+                        <Row
+                          key={inset ? `inset:${threadKey}` : threadKey}
                           sortableId={threadKey}
                           contextDrag={isContextDrag}
                           sortableDisabled={
@@ -3756,6 +3794,23 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         // Folders draw active rows in their own place below.
                         if (projectFolders !== null && item.section === "active") continue;
                         items.push(renderThreadRow(threadByKey.get(item.key)!, item.section));
+                        const launched =
+                          item.section === "pinned" ? launchedGroups.get(item.key) : undefined;
+                        if (launched !== undefined) {
+                          for (const thread of launched.needsYou) {
+                            items.push(renderThreadRow(thread, "pinned", undefined, true));
+                          }
+                          items.push(
+                            <SidebarLaunchedThreads
+                              key={`launched:${item.key}`}
+                              rootKey={item.key}
+                              group={launched}
+                              routeThreadKey={routeRowThreadKey}
+                              onOpen={navigateToThread}
+                              onContextMenu={handleThreadContextMenu}
+                            />,
+                          );
+                        }
                         continue;
                       }
                       if (projectFolders !== null && item.marker === "active-placeholder") {

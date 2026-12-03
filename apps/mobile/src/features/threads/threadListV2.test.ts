@@ -2005,3 +2005,46 @@ describe("queued messages keep a settled thread active", () => {
     expect(layout.settledCount).toBe(1);
   });
 });
+
+describe("threads launched by a pinned thread", () => {
+  it("insets the one that needs you under the pin, then the block, and drops them from active", () => {
+    const mega = makeThread({ id: ThreadId.make("mega"), title: "MEGA", pinnedAt: NOW });
+    const worker = makeThread({
+      id: ThreadId.make("worker"),
+      title: "Worker",
+      launchedBy: mega.id,
+    });
+    const asking = makeThread({
+      id: ThreadId.make("asking"),
+      title: "Asking",
+      launchedBy: mega.id,
+      hasPendingUserInput: true,
+    });
+    const other = makeThread({ id: ThreadId.make("other"), title: "Other" });
+    const layout = buildThreadListV2Items({
+      threads: [mega, worker, asking, other],
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+    });
+    expect(layout.items.map((item) => [item.thread.title, item.inset === true])).toEqual([
+      ["MEGA", false],
+      ["Asking", true],
+      ["Other", false],
+    ]);
+    expect(layout.items[0]?.launched?.live.map((node) => node.thread.title)).toEqual(["Worker"]);
+
+    const listItems = buildThreadListV2ListItems({
+      items: layout.items,
+      pendingTasks: [],
+      launchedCollapsed: new Set([`${environmentId}:mega`]),
+    });
+    expect(listItems.map((item) => item.type)).toEqual([
+      "v2-thread",
+      "v2-thread",
+      "v2-launched",
+      "v2-thread",
+    ]);
+    expect(listItems[2]).toMatchObject({ type: "v2-launched", expanded: false });
+  });
+});

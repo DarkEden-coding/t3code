@@ -22418,5 +22418,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Threads iniciadas sob os fixados",
+  "4de5b086de471fdf": "Redefinir threads iniciadas sob os fixados",
+  "f72aa69ac050b8ef": "Mostrar as threads que uma thread fixada iniciou só abaixo dela, não também na lista de threads.",
+  "e18b7679699c3f6e": "fixado agente iniciado criado filhos workers ocultar duplicado barra lateral",
+  "eea200a1bede92b3": [["count"], " aguardando"],
+  "a1e4eeb797a9170a": [["count"], " prontas"],
+  "4af26deafc330aa9": [["count"], " concluídas"],
+  "3ff0021357f66579": ["Threads iniciadas por ", ["title"]],
+  "88d8c2e463d08035": [["count"], " a mais em Concluídas"]
 }

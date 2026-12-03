@@ -520,6 +520,12 @@ export const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("hide fold running monitoring threads inbox sidebar shelf")],
   },
   {
+    id: "launched-under-pins",
+    title: msg("Launched threads under pins"),
+    to: "/settings/general",
+    searchTerms: [msg("pinned agent launched spawned child workers hide duplicate sidebar")],
+  },
+  {
     id: "boring-sidebar",
     title: msg("Boring sidebar (group by project)"),
     to: "/settings/labs",

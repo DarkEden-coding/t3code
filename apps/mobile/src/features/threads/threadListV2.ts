@@ -15,6 +15,11 @@ import {
 } from "@t3tools/client-runtime/state/thread-settled";
 import type { EnvironmentThreadShell } from "@t3tools/client-runtime/state/shell";
 import {
+  groupLaunchedThreads,
+  type LaunchedThreadGroup,
+  type LaunchedThreadState,
+} from "@t3tools/client-runtime/state/launched-threads";
+import {
   resolveThreadConnectionStatus,
   resolveThreadProviderStack,
 } from "@t3tools/client-runtime/state/models";
@@ -391,6 +396,27 @@ export function threadListV2RowAccessibilityLabel(
 }
 
 /** Row status: a failure the user has already opened settles to ready, like Done. */
+/** How a launched thread reads under the pinned thread that launched it. */
+export function classifyThreadListV2Launched(
+  thread: Parameters<typeof resolveThreadListV2RowStatus>[0],
+): LaunchedThreadState {
+  switch (resolveThreadListV2RowStatus(thread)) {
+    case "approval":
+    case "input":
+    case "request":
+      return "needs-you";
+    case "working":
+      return "working";
+    case "failed":
+    case "limited":
+      return "failed";
+    case "ready":
+      return "done";
+    default:
+      return "waiting";
+  }
+}
+
 export function resolveThreadListV2RowStatus(
   thread: Parameters<typeof resolveThreadListV2Status>[0] &
     Pick<EnvironmentThreadShell, "latestRun" | "lastVisitedAt">,
@@ -463,6 +489,10 @@ export interface ThreadListV2Item {
   readonly pinned: boolean;
   readonly wokeAt: string | null;
   readonly isLast: boolean;
+  /** A launched thread that needs you, inset under the pinned thread that launched it. */
+  readonly inset?: boolean;
+  /** On a pinned thread: what the threads it launched are doing. */
+  readonly launched?: LaunchedThreadGroup<EnvironmentThreadShell>;
 }
 
 export interface ThreadListV2Layout {
@@ -529,8 +559,17 @@ export interface ThreadListV2SettledShelfListItem {
   readonly disabled: boolean;
 }
 
+export interface ThreadListV2LaunchedListItem {
+  readonly type: "v2-launched";
+  readonly key: string;
+  readonly rootKey: string;
+  readonly group: LaunchedThreadGroup<EnvironmentThreadShell>;
+  readonly expanded: boolean;
+}
+
 export type ThreadListV2ListItem =
   | ThreadListV2ThreadListItem
+  | ThreadListV2LaunchedListItem
   | ThreadListV2PendingListItem
   | ThreadListV2WorkingShelfListItem
   | ThreadListV2SnoozedShelfListItem
@@ -541,6 +580,7 @@ export function isThreadListV2ListItem(value: {
 }): value is ThreadListV2ListItem {
   return (
     value.type === "v2-thread" ||
+    value.type === "v2-launched" ||
     value.type === "v2-pending" ||
     value.type === "v2-working-shelf" ||
     value.type === "v2-snoozed-shelf" ||
@@ -563,6 +603,7 @@ export function threadListV2ListItemsAreEqual(
         previous.item.snoozed === item.item.snoozed &&
         previous.item.pinned === item.item.pinned &&
         previous.item.wokeAt === item.item.wokeAt &&
+        previous.item.inset === item.item.inset &&
         previous.snoozeWakeLabelText === item.snoozeWakeLabelText &&
         previous.timeLabel === item.timeLabel &&
         previous.snoozePresetMinute === item.snoozePresetMinute &&
@@ -570,6 +611,12 @@ export function threadListV2ListItemsAreEqual(
         previous.hasQueuedMessages === item.hasQueuedMessages &&
         previous.canMoveUp === item.canMoveUp &&
         previous.canMoveDown === item.canMoveDown
+      );
+    case "v2-launched":
+      return (
+        previous.type === "v2-launched" &&
+        previous.group === item.group &&
+        previous.expanded === item.expanded
       );
     case "v2-pending":
       return (
@@ -643,6 +690,8 @@ export function buildThreadListV2ListItems(input: {
   readonly queuedThreadKeys?: ReadonlySet<string>;
   readonly moveAvailability?: ReadonlyMap<string, ThreadMoveAvailability>;
   readonly shelfPreferencesLoading?: boolean;
+  /** Pinned threads whose launched threads the user folded away this session. */
+  readonly launchedCollapsed?: ReadonlySet<string>;
   readonly resolve?: MessageResolver;
 }): ThreadListV2ListItem[] {
   const resolve = input.resolve ?? m;
@@ -694,7 +743,28 @@ export function buildThreadListV2ListItems(input: {
   const snoozedEnd = settledShelfHeaderIndex ?? threadItems.length;
   const workingEnd = snoozedShelfHeaderIndex ?? snoozedEnd;
   const activeEnd = workingShelfHeaderIndex ?? workingEnd;
-  const result: ThreadListV2ListItem[] = [...pendingItems, ...threadItems.slice(0, activeEnd)];
+  const result: ThreadListV2ListItem[] = [...pendingItems];
+  // A pinned thread's inset rows follow it; its launched block comes after them.
+  let launchedBlock: ThreadListV2LaunchedListItem | null = null;
+  for (const entry of threadItems.slice(0, activeEnd)) {
+    const item = entry.type === "v2-thread" ? entry.item : null;
+    if (item?.inset !== true && launchedBlock !== null) {
+      result.push(launchedBlock);
+      launchedBlock = null;
+    }
+    result.push(entry);
+    if (item?.launched !== undefined) {
+      const rootKey = `${item.thread.environmentId}:${item.thread.id}`;
+      launchedBlock = {
+        type: "v2-launched",
+        key: `v2-launched:${rootKey}`,
+        rootKey,
+        group: item.launched,
+        expanded: input.launchedCollapsed?.has(rootKey) !== true,
+      };
+    }
+  }
+  if (launchedBlock !== null) result.push(launchedBlock);
   const shelfDisabled = input.shelfPreferencesLoading === true;
   if (workingShelfHeaderIndex !== null && workingCount > 0) {
     result.push({
@@ -909,10 +979,22 @@ export function buildThreadListV2Items(input: {
     };
   }
 
+  // Threads a pinned thread launched show under it instead of in the list.
+  const launchedGroups = groupLaunchedThreads({
+    threads: listedThreads,
+    roots: pinned,
+    classify: classifyThreadListV2Launched,
+  });
+  const launchedMembers = new Set(
+    [...launchedGroups.values()].flatMap((group) => [...group.memberKeys]),
+  );
+  const listed = (thread: EnvironmentThreadShell) =>
+    !launchedMembers.has(`${thread.environmentId}:${thread.id}`);
+  const unlaunchedActive = active.filter(listed);
   const orderedActive = workingShelfEnabled
-    ? sortInboxThreadsByReturn(active, input.inboxReturnAt)
-    : applyPendingThreadOrder(sortThreadsForListV2(active), "active", pending);
-  const orderedWorking = sortWorkingThreadsBySend(working);
+    ? sortInboxThreadsByReturn(unlaunchedActive, input.inboxReturnAt)
+    : applyPendingThreadOrder(sortThreadsForListV2(unlaunchedActive), "active", pending);
+  const orderedWorking = sortWorkingThreadsBySend(working.filter(listed));
   const orderedSnoozed = [...snoozed].sort(
     (left, right) =>
       parseTimestampMs(left.snoozedUntil ?? "") - parseTimestampMs(right.snoozedUntil ?? ""),
@@ -961,6 +1043,7 @@ export function buildThreadListV2Items(input: {
     "pinned",
     pending,
   )) {
+    const launched = launchedGroups.get(`${thread.environmentId}:${thread.id}`);
     items.push({
       thread,
       variant: "card",
@@ -968,7 +1051,19 @@ export function buildThreadListV2Items(input: {
       pinned: true,
       wokeAt: resolveThreadListV2WokeAt(thread, { now }),
       isLast: false,
+      ...(launched === undefined ? {} : { launched }),
     });
+    for (const child of launched?.needsYou ?? []) {
+      items.push({
+        thread: child,
+        variant: "card",
+        snoozed: false,
+        pinned: false,
+        wokeAt: resolveThreadListV2WokeAt(child, { now }),
+        isLast: false,
+        inset: true,
+      });
+    }
   }
   for (const thread of orderedActive) {
     items.push({

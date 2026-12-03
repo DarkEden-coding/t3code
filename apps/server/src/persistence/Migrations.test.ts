@@ -183,6 +183,58 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
+  it.effect("backfills launchedBy from the first message's sender of agent-launched threads", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations();
+      const insertThread = (threadId: string, payload: object) => sql`
+        INSERT INTO orchestration_v2_projection_threads (
+          thread_id, project_id, title, default_provider, runtime_mode, interaction_mode,
+          created_at, updated_at, payload_json
+        ) VALUES (
+          ${threadId}, 'project', ${threadId}, 'codex', 'full-access', 'default',
+          '2026-12-03T00:00:00.000Z', '2026-12-03T00:00:00.000Z', ${JSON.stringify(payload)}
+        )
+      `;
+      const insertMessage = (messageId: string, threadId: string, at: string, sender?: string) =>
+        sql`
+          INSERT INTO orchestration_v2_projection_messages (
+            message_id, thread_id, role, streaming, created_at, updated_at, payload_json
+          ) VALUES (
+            ${messageId}, ${threadId}, 'user', 0, ${at}, ${at},
+            ${JSON.stringify(sender === undefined ? {} : { senderThreadId: sender })}
+          )
+        `;
+      const topLevel = { relationshipToParent: null };
+      yield* insertThread("launched", { creationSource: "mcp", lineage: topLevel });
+      yield* insertMessage("first", "launched", "2026-12-03T01:00:00.000Z", "mega");
+      yield* insertMessage("later", "launched", "2026-12-03T02:00:00.000Z", "someone-else");
+      yield* insertThread("from-web", { creationSource: "web", lineage: topLevel });
+      yield* insertMessage("web-first", "from-web", "2026-12-03T01:00:00.000Z", "mega");
+      yield* insertThread("subagent", {
+        creationSource: "mcp",
+        lineage: { relationshipToParent: "subagent" },
+      });
+      yield* insertMessage("sub-first", "subagent", "2026-12-03T01:00:00.000Z", "mega");
+      yield* insertThread("no-sender", { creationSource: "mcp", lineage: topLevel });
+      yield* insertMessage("bare", "no-sender", "2026-12-03T01:00:00.000Z");
+
+      yield* runMigrations();
+      yield* runMigrations();
+
+      const rows = yield* sql<{ readonly thread_id: string; readonly launched_by: string | null }>`
+        SELECT thread_id, json_extract(payload_json, '$.launchedBy') AS launched_by
+        FROM orchestration_v2_projection_threads ORDER BY thread_id
+      `;
+      assert.deepStrictEqual(rows, [
+        { thread_id: "from-web", launched_by: null },
+        { thread_id: "launched", launched_by: "mega" },
+        { thread_id: "no-sender", launched_by: null },
+        { thread_id: "subagent", launched_by: null },
+      ]);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect.each([30, 54])("still starts with a site-local migration at id %s", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;

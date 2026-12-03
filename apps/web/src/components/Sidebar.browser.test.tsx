@@ -1493,3 +1493,86 @@ describe("sidebar thread card layout", () => {
     }
   });
 });
+
+describe("sidebar threads launched by a pinned thread", () => {
+  async function renderLaunched(stack: DisposableStack, hideLaunchedUnderPins: boolean) {
+    const previousSettings = getClientSettings();
+    stack.defer(() => __setClientSettingsForTests(previousSettings));
+    __setClientSettingsForTests({
+      ...DEFAULT_CLIENT_SETTINGS,
+      sidebarHideLaunchedUnderPins: hideLaunchedUnderPins,
+    });
+    localStorage.removeItem("t3code:sidebar:launched-collapsed");
+    const activeProject = project("active");
+    const mega = {
+      ...threadShell(activeProject.id, 0),
+      title: "MEGA THREAD",
+      pinnedAt: "2026-01-03T00:00:00.000Z",
+    };
+    const launched = (index: number, title: string, overrides = {}) => ({
+      ...threadShell(activeProject.id, index),
+      title,
+      launchedBy: mega.id,
+      ...overrides,
+    });
+    const threads = [
+      mega,
+      launched(1, "Worker finished"),
+      launched(2, "Worker asking", { hasPendingUserInput: true }),
+      { ...launched(3, "Release lead"), settledOverride: "settled" as const },
+      launched(4, "Verify on debian", { launchedBy: ThreadId.make("thread-3") }),
+      threadShell(activeProject.id, 5),
+    ];
+    const routeThreadRef = scopeThreadRef(activeProject.environmentId, threads[5]!.id);
+    vi.mocked(useProjects).mockReturnValue([activeProject]);
+    vi.mocked(useQuietThreadShells).mockReturnValue(threads);
+    vi.mocked(useThreadRouteTarget).mockReturnValue({ kind: "server", threadRef: routeThreadRef });
+    vi.mocked(useHandleNewThread).mockReturnValue({
+      activeDraftThread: null,
+      activeThread: null,
+      defaultProjectRef: scopeProjectRef(activeProject.environmentId, activeProject.id),
+      defaultProjectFallbackReady: true,
+      handleNewThread: vi.fn().mockResolvedValue(null),
+      routeDraftId: null,
+      routeThreadRef,
+    });
+    return render(
+      <SidebarProvider>
+        <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+      </SidebarProvider>,
+      { router: "/local/thread-5" },
+    );
+  }
+
+  it("insets the thread that needs you, summarizes the rest, and keeps them out of the list", async () => {
+    using stack = new DisposableStack();
+    await using screen = await renderLaunched(stack, true);
+    const block = screen.getByTestId("sidebar-launched-threads");
+    const strip = block.getByRole("button", { name: "1 done" });
+    await expect.element(strip).toHaveAttribute("aria-expanded", "true");
+    // The asking worker is a full card above the summary, not a dropdown row.
+    expect(screen.getByRole("button", { name: /Worker asking/ }).elements()).toHaveLength(1);
+    await expect.element(block.getByText("Worker asking")).not.toBeInTheDocument();
+    // Launched threads leave the regular list; unrelated ones stay.
+    expect(screen.getByText("Worker finished").elements()).toHaveLength(1);
+    await expect.element(screen.getByText("Thread 5")).toBeInTheDocument();
+
+    // A settled child folds away; opening it shows its own launches one level deeper.
+    await userEvent.click(block.getByRole("button", { name: "1 settled" }));
+    await userEvent.click(block.getByRole("button", { name: "Threads launched by Release lead" }));
+    await expect.element(block.getByText("Verify on debian")).toBeInTheDocument();
+
+    await userEvent.click(strip);
+    await expect.element(block.getByText("Worker finished")).not.toBeInTheDocument();
+    expect(JSON.parse(localStorage.getItem("t3code:sidebar:launched-collapsed")!)).toEqual({
+      "local:thread-0": true,
+    });
+  });
+
+  it("lists launched threads in both places when the setting is off", async () => {
+    using stack = new DisposableStack();
+    await using screen = await renderLaunched(stack, false);
+    await expect.element(screen.getByTestId("sidebar-launched-threads")).toBeInTheDocument();
+    expect(screen.getByText("Worker finished").elements()).toHaveLength(2);
+  });
+});

@@ -1,4 +1,5 @@
 import type { EnvironmentServerConfig } from "@t3tools/client-runtime/connection";
+import type { LaunchedThreadState } from "@t3tools/client-runtime/state/launched-threads";
 import { scopeThreadRef, scopedThreadKey } from "@t3tools/client-runtime/environment";
 import { threadKey as threadEntityKey } from "@t3tools/client-runtime/state/entities";
 import {
@@ -1027,6 +1028,28 @@ export function resolveSidebarRowStatus(
   // A runtime failure without a failed run has nothing to date it, so it stays.
   if (status !== "failed" || thread.latestRun?.status !== "failed") return status;
   return hasUnseenRunFailure(thread) ? status : "ready";
+}
+
+/** How a launched thread reads under the pinned thread that launched it. */
+export function classifyLaunchedThread(
+  thread: ThreadStatusInput & SidebarThreadStatusInput,
+): LaunchedThreadState {
+  switch (resolveSidebarRowStatus(thread)) {
+    case "approval":
+    case "input":
+    case "request":
+      return "needs-you";
+    case "preparing":
+    case "working":
+      return "working";
+    case "failed":
+    case "limited":
+      return "failed";
+    case "ready":
+      return "done";
+    default:
+      return "waiting";
+  }
 }
 
 /** What the window title says the open thread is doing, in the words its announcer uses. */

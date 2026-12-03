@@ -3421,7 +3421,7 @@
     ]
   ],
   "a70213a92747bc79": [["count"], " arbetar"],
-  "5cd31e4a180d5252": [["count"], " klara"],
+  "5cd31e4a180d5252": [["count"], " färdiga"],
   "b68af0dcf56ec1c2": [["count"], " misslyckades"],
   "6b5f4968cdc321b8": [["count"], " stoppade"],
   "b0ae5317e8dcfc58": [["count"], " inaktiva"],
@@ -12772,5 +12772,9 @@
   "729aee320c60dae6": "Dölj alla",
   "85e05be6a9ae3c23": "Zen",
   "9ef3a733ac26bb62": "Verktygsanrop i chatten",
-  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid."
+  "8d545d54c0a9e950": "Dölj kommandon, redigeringar och sökningar som agenter kör. Dölj lyckade behåller misslyckanden. Zen visar bara slutliga svar. Godkännanden, frågor och fel visas alltid.",
+  "eea200a1bede92b3": [["count"], " väntar"],
+  "a1e4eeb797a9170a": [["count"], " klara"],
+  "4af26deafc330aa9": [["count"], " klara"],
+  "3ff0021357f66579": ["Trådar startade av ", ["title"]]
 }

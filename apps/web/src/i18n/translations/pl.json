@@ -24022,5 +24022,14 @@
         "v": "v"
       }
     }
-  ]
+  ],
+  "891a3979a75116cc": "Uruchomione wątki pod przypiętymi",
+  "4de5b086de471fdf": "Przywróć domyślne uruchomione wątki pod przypiętymi",
+  "f72aa69ac050b8ef": "Pokazuj wątki uruchomione przez przypięty wątek tylko pod nim, a nie także na liście wątków.",
+  "e18b7679699c3f6e": "przypięty agent uruchomiony utworzony podrzędne workery ukryj duplikat pasek boczny",
+  "eea200a1bede92b3": [["count"], " czeka"],
+  "a1e4eeb797a9170a": [["count"], " gotowe"],
+  "4af26deafc330aa9": [["count"], " dokończone"],
+  "3ff0021357f66579": ["Wątki uruchomione przez ", ["title"]],
+  "88d8c2e463d08035": [["count"], " więcej w Dokończonych"]
 }

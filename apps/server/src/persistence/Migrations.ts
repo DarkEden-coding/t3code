@@ -343,6 +343,53 @@ export const hasPendingMigrations = Effect.fn("hasPendingMigrations")(function* 
   return (row?.latestId ?? 0) < latestMigrationId || (row?.previewRows ?? 0) > 0;
 });
 
+/**
+ * Fork: names the launcher of threads agents launched before `launchedBy` existed, from the
+ * sender of their first message. Idempotent and outside the numbered ids, like the turn_stars
+ * drop, so it survives upstream merges; threads it can't resolve are cheap to recheck.
+ */
+const backfillLaunchedBy = Effect.gen(function* () {
+  const sql = yield* SqlClient.SqlClient;
+  const tables = yield* sql<{ readonly name: string }>`
+    SELECT name FROM sqlite_master WHERE type = 'table' AND name IN (
+      'orchestration_v2_projection_threads', 'orchestration_v2_projection_messages'
+    )
+  `;
+  if (tables.length < 2) return;
+  // Read first: a current database must not write, so read-only CLI startup still works.
+  const resolved = yield* sql<{ readonly threadId: string; readonly sender: string }>`
+    SELECT candidate.thread_id AS threadId, candidate.sender AS sender
+    FROM (
+      SELECT c.thread_id, (
+        SELECT json_extract(m.payload_json, '$.senderThreadId')
+        FROM orchestration_v2_projection_messages AS m
+        WHERE m.thread_id = c.thread_id AND m.role = 'user'
+        ORDER BY m.created_at, m.message_id
+        LIMIT 1
+      ) AS sender
+      FROM orchestration_v2_projection_threads AS c
+      WHERE json_valid(c.payload_json)
+        AND json_extract(c.payload_json, '$.creationSource') = 'mcp'
+        AND json_extract(c.payload_json, '$.launchedBy') IS NULL
+        AND json_extract(c.payload_json, '$.lineage.relationshipToParent') IS NULL
+        AND json_type(c.payload_json, '$.delegatedFrom') IS NOT 'object'
+    ) AS candidate
+    WHERE candidate.sender IS NOT NULL AND candidate.sender != candidate.thread_id
+  `;
+  if (resolved.length === 0) return;
+  yield* sql.withTransaction(
+    Effect.forEach(
+      resolved,
+      ({ threadId, sender }) => sql`
+        UPDATE orchestration_v2_projection_threads
+        SET payload_json = json_set(payload_json, '$.launchedBy', ${sender})
+        WHERE thread_id = ${threadId}
+      `,
+      { discard: true },
+    ),
+  );
+});
+
 const run = Migrator.make({});
 
 export interface RunMigrationsOptions {
@@ -428,5 +475,6 @@ export const runMigrations = Effect.fn("runMigrations")(function* ({
   // Fork: drops the retired starred-turns table. Not a numbered migration, so it can't take
   // upstream's next migration id; keep it through upstream merges.
   yield* sql`DROP TABLE IF EXISTS turn_stars`;
+  yield* backfillLaunchedBy;
   return executedMigrations;
 });
