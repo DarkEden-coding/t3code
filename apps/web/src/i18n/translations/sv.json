@@ -5106,20 +5106,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "Stjärnmärker den här rundan",
-        "completed": "Stjärnmärkte den här rundan",
-        "failed": "Kunde inte stjärnmärka den här rundan",
-        "declined": "Avböjde att stjärnmärka den här rundan",
-        "stopped": "Slutade stjärnmärka den här rundan",
-        "other": "Stjärnmärker den här rundan"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5638,7 +5624,6 @@
   "b8f026420851a65e": "Sök i trådinnehåll",
   "5f92fd5ae0997594": "Läs trådöverföringar",
   "51dba0dc3fafe4af": "Organisera en tråd",
-  "596b374d281006ea": "Stjärnmärk den här rundan",
   "aabc7679b1936396": "Uppdatera T3-trådens metadata",
   "bfe15d7f26aa7012": "Lista arbetsytans grenar",
   "509b376752a0aaac": "Lista förhandsvisningsflikar",
@@ -6001,7 +5986,6 @@
   "3b920b9d4a91546f": "Utgången",
   "8cdd7f00d12998d9": "Går ut om ett ögonblick",
   "6d29eb163aa86dc7": ["Går ut om ", ["duration"]],
-  "ba04749d55406c7f": "Igår",
   "33097b99f6ffff3b": "Filen är inte tillgänglig på den här datorn.",
   "5e082ee6394012c0": "Det gick inte att dra filen",
   "e053282fe38fdc95": "Versionerna matchar inte. Försök synka klienten och servern till samma T3 Code-version.",
@@ -11084,7 +11068,7 @@
   "aa3c0b142e86e0b7": "Ändringar",
   "89b47ad6c14843e3": "Servrar",
   "bc3eb65b3b8e1dd9": "Härkomst",
-  "7b3814664ecc7da6": "Starred and focus view",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "Agentuppgifter",
   "8adb8d5bf0dd8021": "Datorns belastning",
   "65ffeb57c792abf4": "Härkomst och sidochattar",
@@ -12447,7 +12431,10 @@
   ],
   "2418e32afde270c2": "Collapse",
   "a7431a7e3a187518": ["Focus · ", ["count"], " hidden"],
-  "227088370792e8d9": "Focus view shows your messages, replies and stars. Click to show everything.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Focus view",
   "d9c6b54ae1abd0c7": "Could not change focus view",
   "d498e8e9a32fe62b": "Kunde inte nå servern.",
   "0f6d03b1323bca27": "Något gick fel. Försök igen.",
@@ -21441,28 +21428,6 @@
     " igen med uppdateringsknappen."
   ],
   "9e415f0ae5ad30e1": "Leverantörsuppdateringen avbröts",
-  "8f57beb0cc05815e": "Kunde inte uppdatera stjärnan",
-  "1d7d98e7abf5434d": "Ta bort stjärna",
-  "bf311c826b590531": "Stjärnmärk det här svaret",
-  "89ca316152a6ac4c": "Stjärnmärkt. Klicka för att ta bort stjärnan",
-  "da95ac6c50ddbd0d": "Stjärnmärk det här svaret",
-  "ccbb7ed8b70c2b6a": "Kunde inte uppdatera stjärnorna",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Clear ", ["count"], " starred message in this thread?"],
-        "other": ["Clear all ", ["count"], " starred messages in this thread?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Starred · ", ["count"]],
-  "4a31fa7fd26fb39c": "Starred",
-  "7f485d3cbfd284c9": "Rensa alla",
-  "fd9a19379e97709a": "Your messages, replies and stars",
-  "6affa075e55ea8a4": "Focus view",
-  "a438ccea82a8dcbf": "Klart. Ta bort från Stjärnmärkt",
   "aed147971ae54e39": "Kunde inte kopiera",
   "6f1987ad33d55517": ["Mättnad och ljusstyrka för ", ["label"]],
   "7370efcc114209eb": ["Mättnad för ", ["label"]],

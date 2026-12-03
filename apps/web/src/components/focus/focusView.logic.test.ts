@@ -92,11 +92,10 @@ function rowsOf(entries: ReadonlyArray<TimelineEntry>, expandedRunIds: ReadonlyA
 
 function focus(
   rows: ReadonlyArray<MessagesTimelineRow>,
-  options: { starred?: ReadonlyArray<string>; expanded?: ReadonlyArray<string> } = {},
+  options: { expanded?: ReadonlyArray<string> } = {},
 ) {
   return deriveFocusTimelineRows(rows, {
     threadKey: THREAD_KEY,
-    starredMessageIds: new Set((options.starred ?? []).map((id) => MessageId.make(id))),
     expandedRunKeys: new Set(options.expanded ?? []),
   });
 }
@@ -274,37 +273,6 @@ describe("deriveFocusTimelineRows", () => {
     });
     // The opened run still counts toward the header's hidden total.
     expect(result.hiddenCount).toBe(2);
-  });
-
-  it("shows a starred reply to another agent with the message it answered", () => {
-    const rows = rowsOf([
-      fromAgent("review", "r1"),
-      reply("review-reply", "r1"),
-      fromAgent("nudge", "r2"),
-      reply("nudge-reply", "r2"),
-      own("ask", "r3"),
-      reply("answer", "r3"),
-    ]);
-    const result = focus(rows, { starred: ["review-reply"] });
-    expect(shape(result.rows)).toEqual(["review", "review-reply", "hidden:2", "ask", "answer"]);
-    expect(result.rows.find((row) => row.id === "review")?.focus).toEqual({
-      dimmed: false,
-      source: { kind: "thread", environmentId: null, threadId: SENDER, title: null },
-    });
-    expect(result.hiddenCount).toBe(2);
-  });
-
-  it("keeps a starred progress note in the user's own turn", () => {
-    const rows = deriveMessagesTimelineRows({
-      timelineEntries: [own("ask", "r1"), reply("note", "r1"), reply("final", "r1")],
-      latestRun: null,
-      runningRunId: RunId.make("r1"),
-      isWorking: true,
-      activeTurnStartedAt: null,
-      turnDiffSummaries: [],
-      supportsConversationRollback: false,
-    });
-    expect(shape(focus(rows, { starred: ["note"] }).rows)).toEqual(["ask", "note", "final"]);
   });
 
   it("shows a turn another agent started once the user steers it", () => {

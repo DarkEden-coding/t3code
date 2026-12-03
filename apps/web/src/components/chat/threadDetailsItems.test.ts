@@ -53,7 +53,7 @@ describe("thread details items", () => {
       "branch",
       "git",
       "repositories",
-      "starred",
+      "focusView",
       "servers",
       "automations",
     ]);

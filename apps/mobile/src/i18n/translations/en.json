@@ -5029,20 +5029,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Starred this turn",
-        "declined": "Declined to star this turn",
-        "failed": "Failed to star this turn",
-        "inProgress": "Starring this turn",
-        "other": "Starring this turn",
-        "stopped": "Stopped starring this turn"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5561,7 +5547,6 @@
   "b8f026420851a65e": "Search thread content",
   "5f92fd5ae0997594": "Read thread transfers",
   "51dba0dc3fafe4af": "Organize a thread",
-  "596b374d281006ea": "Star this turn",
   "aabc7679b1936396": "Update T3 thread metadata",
   "bfe15d7f26aa7012": "List workspace branches",
   "509b376752a0aaac": "List preview tabs",

@@ -1,5 +1,5 @@
 import { resolveUserMessagePresentation } from "@t3tools/client-runtime/user-message";
-import type { EnvironmentId, MessageId, ScheduledTaskId, ThreadId } from "@t3tools/contracts";
+import type { EnvironmentId, ScheduledTaskId, ThreadId } from "@t3tools/contracts";
 
 import type { ChatMessage } from "../../types";
 import type { MessagesTimelineRow } from "../chat/MessagesTimeline.logic";
@@ -38,7 +38,6 @@ export interface FocusHiddenRow {
 
 export interface FocusTimelineInput {
   readonly threadKey: string;
-  readonly starredMessageIds: ReadonlySet<MessageId>;
   readonly expandedRunKeys: ReadonlySet<string>;
 }
 
@@ -170,9 +169,9 @@ function markRow(row: MessagesTimelineRow, mark: FocusRowMark): MessagesTimeline
 }
 
 /**
- * Focus view: the user's own messages, the agent's final reply to each, and every starred message
- * with the message its turn answered. Responses to other agents, scheduled tasks, watchers and
- * notifications fold into one line per run, which opens in place.
+ * Focus view: the user's own messages and the agent's final reply to each. Responses to other
+ * agents, scheduled tasks, watchers and notifications fold into one line per run, which opens in
+ * place.
  */
 export function deriveFocusTimelineRows(
   rows: ReadonlyArray<MessagesTimelineRow>,
@@ -227,11 +226,7 @@ export function deriveFocusTimelineRows(
       segmentRows.some(
         (row) => row.kind === "message" && isSteer(row.message) && isOwnMessage(row.message),
       );
-    const starred = segmentRows.some(
-      (row) => row.kind === "message" && input.starredMessageIds.has(row.message.id),
-    );
-
-    if (!own && !starred) {
+    if (!own) {
       if (run === null) {
         const first = segmentRows[0]!;
         run = { first, rows: [], boundaryIds: new Set(), sources: new Map(), count: 0 };
@@ -264,14 +259,13 @@ export function deriveFocusTimelineRows(
         !foldOpen &&
         row.kind === "message" &&
         row.message.role === "assistant" &&
-        !finalReplyIds.has(row.message.id) &&
-        !input.starredMessageIds.has(row.message.id)
+        !finalReplyIds.has(row.message.id)
       ) {
         hiddenMessageIds.add(row.message.id);
         continue;
       }
       if (row.kind === "assistant-meta" && hiddenMessageIds.has(row.message.id)) continue;
-      // A star answering another agent keeps the message it answered, labelled with its sender.
+      // A turn another agent started, then steered by the user, names its sender.
       result.push(
         index === 0 && segment.boundary.source !== null && row.kind === "message"
           ? markRow(row, { dimmed: false, source: segment.boundary.source })

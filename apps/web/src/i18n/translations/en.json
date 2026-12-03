@@ -5029,20 +5029,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "completed": "Starred this turn",
-        "declined": "Declined to star this turn",
-        "failed": "Failed to star this turn",
-        "inProgress": "Starring this turn",
-        "other": "Starring this turn",
-        "stopped": "Stopped starring this turn"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5561,7 +5547,6 @@
   "b8f026420851a65e": "Search thread content",
   "5f92fd5ae0997594": "Read thread transfers",
   "51dba0dc3fafe4af": "Organize a thread",
-  "596b374d281006ea": "Star this turn",
   "aabc7679b1936396": "Update T3 thread metadata",
   "bfe15d7f26aa7012": "List workspace branches",
   "509b376752a0aaac": "List preview tabs",
@@ -5921,7 +5906,6 @@
   "3b920b9d4a91546f": "Expired",
   "8cdd7f00d12998d9": "Expires in a moment",
   "6d29eb163aa86dc7": ["Expires in ", ["duration"]],
-  "ba04749d55406c7f": "Yest",
   "33097b99f6ffff3b": "The file is unavailable on this computer.",
   "5e082ee6394012c0": "Unable to drag file",
   "e053282fe38fdc95": "Version mismatch. Try syncing the client and server to the same T3 Code version.",
@@ -10951,7 +10935,7 @@
   "aa3c0b142e86e0b7": "Changes",
   "89b47ad6c14843e3": "Servers",
   "bc3eb65b3b8e1dd9": "Lineage",
-  "7b3814664ecc7da6": "Starred and focus view",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "Agent tasks",
   "8adb8d5bf0dd8021": "Machine load",
   "65ffeb57c792abf4": "Lineage and side chats",
@@ -12293,7 +12277,10 @@
   ],
   "2418e32afde270c2": "Collapse",
   "a7431a7e3a187518": ["Focus · ", ["count"], " hidden"],
-  "227088370792e8d9": "Focus view shows your messages, replies and stars. Click to show everything.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Focus view",
   "d9c6b54ae1abd0c7": "Could not change focus view",
   "d498e8e9a32fe62b": "Could not reach the server.",
   "0f6d03b1323bca27": "Something went wrong. Try again.",
@@ -21263,28 +21250,6 @@
     " again from the update button."
   ],
   "9e415f0ae5ad30e1": "Provider update interrupted",
-  "8f57beb0cc05815e": "Could not update the star",
-  "1d7d98e7abf5434d": "Remove star",
-  "bf311c826b590531": "Star this response",
-  "89ca316152a6ac4c": "Starred. Click to remove the star",
-  "da95ac6c50ddbd0d": "Star this response",
-  "ccbb7ed8b70c2b6a": "Could not update the stars",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Clear ", ["count"], " starred message in this thread?"],
-        "other": ["Clear all ", ["count"], " starred messages in this thread?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Starred · ", ["count"]],
-  "4a31fa7fd26fb39c": "Starred",
-  "7f485d3cbfd284c9": "Clear all",
-  "fd9a19379e97709a": "Your messages, replies and stars",
-  "6affa075e55ea8a4": "Focus view",
-  "a438ccea82a8dcbf": "Done. Remove from Starred",
   "aed147971ae54e39": "Failed to copy",
   "6f1987ad33d55517": [["label"], " saturation and brightness"],
   "7370efcc114209eb": [["label"], " saturation"],

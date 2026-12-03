@@ -5135,20 +5135,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "Destacando este turno",
-        "completed": "Se destacó este turno",
-        "failed": "No se pudo destacar este turno",
-        "declined": "Se rechazó destacar este turno",
-        "stopped": "Se dejó de destacar este turno",
-        "other": "Destacando este turno"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5667,7 +5653,6 @@
   "b8f026420851a65e": "Buscar en el contenido de los hilos",
   "5f92fd5ae0997594": "Leer las transferencias de hilos",
   "51dba0dc3fafe4af": "Organizar un hilo",
-  "596b374d281006ea": "Destacar este turno",
   "aabc7679b1936396": "Actualizar los metadatos del hilo de T3",
   "bfe15d7f26aa7012": "Listar ramas del espacio de trabajo",
   "509b376752a0aaac": "Listar pestañas de vista previa",
@@ -6048,7 +6033,6 @@
   "3b920b9d4a91546f": "Caducado",
   "8cdd7f00d12998d9": "Caduca en un momento",
   "6d29eb163aa86dc7": ["Caduca en ", ["duration"]],
-  "ba04749d55406c7f": "Ayer",
   "33097b99f6ffff3b": "El archivo no está disponible en este equipo.",
   "5e082ee6394012c0": "No se puede arrastrar el archivo",
   "e053282fe38fdc95": "Las versiones no coinciden. Prueba a sincronizar el cliente y el servidor a la misma versión de T3 Code.",
@@ -11119,7 +11103,7 @@
   "aa3c0b142e86e0b7": "Cambios",
   "89b47ad6c14843e3": "Servidores",
   "bc3eb65b3b8e1dd9": "Linaje",
-  "7b3814664ecc7da6": "Starred and focus view",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "Tareas del agente",
   "8adb8d5bf0dd8021": "Carga del equipo",
   "65ffeb57c792abf4": "Linaje y chats laterales",
@@ -12493,7 +12477,10 @@
   ],
   "2418e32afde270c2": "Collapse",
   "a7431a7e3a187518": ["Focus · ", ["count"], " hidden"],
-  "227088370792e8d9": "Focus view shows your messages, replies and stars. Click to show everything.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Focus view",
   "d9c6b54ae1abd0c7": "Could not change focus view",
   "d498e8e9a32fe62b": "No se pudo acceder al servidor.",
   "0f6d03b1323bca27": "Algo salió mal. Vuelve a intentarlo.",
@@ -21535,28 +21522,6 @@
     " desde el botón de actualizar."
   ],
   "9e415f0ae5ad30e1": "Actualización del proveedor interrumpida",
-  "8f57beb0cc05815e": "No se pudo actualizar el destacado",
-  "1d7d98e7abf5434d": "Quitar destacado",
-  "bf311c826b590531": "Destacar esta respuesta",
-  "89ca316152a6ac4c": "Destacada. Haz clic para quitar el destacado",
-  "da95ac6c50ddbd0d": "Destacar esta respuesta",
-  "ccbb7ed8b70c2b6a": "No se pudieron actualizar los destacados",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Clear ", ["count"], " starred message in this thread?"],
-        "other": ["Clear all ", ["count"], " starred messages in this thread?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Starred · ", ["count"]],
-  "4a31fa7fd26fb39c": "Starred",
-  "7f485d3cbfd284c9": "Quitar todos",
-  "fd9a19379e97709a": "Your messages, replies and stars",
-  "6affa075e55ea8a4": "Focus view",
-  "a438ccea82a8dcbf": "Hecho. Quitar de Destacados",
   "aed147971ae54e39": "No se pudo copiar",
   "6f1987ad33d55517": ["Saturación y brillo de ", ["label"]],
   "7370efcc114209eb": ["Saturación de ", ["label"]],

@@ -4590,20 +4590,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "正在为此轮加星标",
-        "completed": "已为此轮加星标",
-        "failed": "无法为此轮加星标",
-        "declined": "已拒绝为此轮加星标",
-        "stopped": "已停止为此轮加星标",
-        "other": "正在为此轮加星标"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5118,7 +5104,6 @@
   "b8f026420851a65e": "搜索会话内容",
   "5f92fd5ae0997594": "读取会话传输",
   "51dba0dc3fafe4af": "整理会话",
-  "596b374d281006ea": "为此轮加星标",
   "aabc7679b1936396": "更新 T3 会话元数据",
   "bfe15d7f26aa7012": "列出工作区分支",
   "509b376752a0aaac": "列出预览标签页",
@@ -5445,7 +5430,6 @@
   "3b920b9d4a91546f": "已过期",
   "8cdd7f00d12998d9": "即将过期",
   "6d29eb163aa86dc7": [["duration"], " 后过期"],
-  "ba04749d55406c7f": "昨天",
   "33097b99f6ffff3b": "这台计算机上无法使用该文件。",
   "5e082ee6394012c0": "无法拖动文件",
   "e053282fe38fdc95": "版本不一致。请让客户端和服务器使用相同的 T3 Code 版本。",
@@ -10250,7 +10234,7 @@
   "aa3c0b142e86e0b7": "改动",
   "89b47ad6c14843e3": "服务器",
   "bc3eb65b3b8e1dd9": "会话关系",
-  "7b3814664ecc7da6": "Starred and focus view",
+  "228bb9a6b42b8aad": "Focus view",
   "ae019410a77801db": "智能体任务",
   "8adb8d5bf0dd8021": "机器负载",
   "65ffeb57c792abf4": "谱系和侧边聊天",
@@ -11544,7 +11528,10 @@
   ],
   "2418e32afde270c2": "Collapse",
   "a7431a7e3a187518": ["Focus · ", ["count"], " hidden"],
-  "227088370792e8d9": "Focus view shows your messages, replies and stars. Click to show everything.",
+  "1e5ac381fbcf9e85": "Focus view shows your messages and replies. Click to show everything.",
+  "729809c77b90f737": "Focus view",
+  "e4d35a0d4c520ff2": "Your messages and replies",
+  "6affa075e55ea8a4": "Focus view",
   "d9c6b54ae1abd0c7": "Could not change focus view",
   "d498e8e9a32fe62b": "无法连接到服务器。",
   "0f6d03b1323bca27": "出了点问题。请重试。",
@@ -20131,28 +20118,6 @@
     "。"
   ],
   "9e415f0ae5ad30e1": "提供方更新已中断",
-  "8f57beb0cc05815e": "无法更新星标",
-  "1d7d98e7abf5434d": "移除星标",
-  "bf311c826b590531": "为此回复加星标",
-  "89ca316152a6ac4c": "已加星标。点击移除星标",
-  "da95ac6c50ddbd0d": "为此回复加星标",
-  "ccbb7ed8b70c2b6a": "无法更新星标",
-  "e4659648807db10e": [
-    [
-      "count",
-      "plural",
-      {
-        "one": ["Clear ", ["count"], " starred message in this thread?"],
-        "other": ["Clear all ", ["count"], " starred messages in this thread?"]
-      }
-    ]
-  ],
-  "34080dadcce1c97f": ["Starred · ", ["count"]],
-  "4a31fa7fd26fb39c": "Starred",
-  "7f485d3cbfd284c9": "全部清除",
-  "fd9a19379e97709a": "Your messages, replies and stars",
-  "6affa075e55ea8a4": "Focus view",
-  "a438ccea82a8dcbf": "完成。从已加星标中移除",
   "aed147971ae54e39": "复制失败",
   "6f1987ad33d55517": [["label"], " 饱和度与亮度"],
   "7370efcc114209eb": [["label"], " 饱和度"],

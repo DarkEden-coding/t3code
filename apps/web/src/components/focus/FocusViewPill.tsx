@@ -22,7 +22,7 @@ export function FocusViewPill({ threadRef }: { readonly threadRef: ScopedThreadR
           className="shrink-0 cursor-pointer rounded-full border border-primary/60 px-2 py-px text-2xs font-medium text-primary tabular-nums hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
       }
-      label={<T>Focus view shows your messages, replies and stars. Click to show everything.</T>}
+      label={<T>Focus view shows your messages and replies. Click to show everything.</T>}
     >
       {gt`Focus · ${{ count: hidden }} hidden`}
     </SharedTooltipTrigger>

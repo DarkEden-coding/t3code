@@ -169,6 +169,20 @@ describe("runMigrations", () => {
     }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
   );
 
+  it.effect("drops the retired turn_stars table on an up-to-date database", () =>
+    Effect.gen(function* () {
+      const sql = yield* SqlClient.SqlClient;
+      yield* runMigrations();
+      yield* sql`CREATE TABLE turn_stars (star_key TEXT PRIMARY KEY)`;
+      yield* sql`CREATE INDEX turn_stars_starred_at_idx ON turn_stars(star_key)`;
+
+      yield* runMigrations();
+
+      const left = yield* sql`SELECT name FROM sqlite_master WHERE name LIKE 'turn_stars%'`;
+      assert.deepStrictEqual(left, []);
+    }).pipe(Effect.provide(NodeSqliteClient.layer({ filename: ":memory:" }))),
+  );
+
   it.effect.each([30, 54])("still starts with a site-local migration at id %s", (id) =>
     Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;

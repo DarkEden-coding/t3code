@@ -5106,20 +5106,6 @@
       }
     ]
   ],
-  "99268d3cd55167e1": [
-    [
-      "status",
-      "select",
-      {
-        "inProgress": "Stjärnmärker den här rundan",
-        "completed": "Stjärnmärkte den här rundan",
-        "failed": "Kunde inte stjärnmärka den här rundan",
-        "declined": "Avböjde att stjärnmärka den här rundan",
-        "stopped": "Slutade stjärnmärka den här rundan",
-        "other": "Stjärnmärker den här rundan"
-      }
-    ]
-  ],
   "8b317df13b514c87": [
     [
       "status",
@@ -5638,7 +5624,6 @@
   "b8f026420851a65e": "Sök i trådinnehåll",
   "5f92fd5ae0997594": "Läs trådöverföringar",
   "51dba0dc3fafe4af": "Organisera en tråd",
-  "596b374d281006ea": "Stjärnmärk den här rundan",
   "aabc7679b1936396": "Uppdatera T3-trådens metadata",
   "bfe15d7f26aa7012": "Lista arbetsytans grenar",
   "509b376752a0aaac": "Lista förhandsvisningsflikar",
