@@ -694,6 +694,9 @@ function ScheduledTaskEditor(props: {
         ]
       : []),
     { value: "interval" as const, label: m(msg("Interval")) },
+    ...(task?.schedule.type === "watch"
+      ? [{ value: "watch" as const, label: m(msg("On change")) }]
+      : []),
     ...(webhookDenial === undefined || draft.schedule.mode === "webhook"
       ? [{ value: "webhook" as const, label: m(msg("On webhook")) }]
       : []),
@@ -1123,6 +1126,10 @@ function ScheduledTaskEditor(props: {
               </Caption>
             ) : null}
           </>
+        ) : draft.schedule.mode === "watch" ? (
+          <Caption key="watch">
+            {m(msg("Edit this command watcher's schedule in the web or desktop app."))}
+          </Caption>
         ) : webhookDenial !== undefined && draft.enabled ? (
           <Caption key="webhook-denied">
             {m(

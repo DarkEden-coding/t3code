@@ -18,7 +18,7 @@ import type { MessageResolver } from "../../i18n/messages.ts";
 
 /** apps/mobile's scheduledTaskDraft ScheduleDraft: every mode's fields, so switching modes keeps them. */
 export type ScheduleDraft = {
-  readonly mode: "fixed_time" | "once" | "interval" | "webhook";
+  readonly mode: "fixed_time" | "once" | "interval" | "webhook" | "watch";
   readonly timeOfDay: string;
   /** ISO time for a one-time run. Empty until the user picks the "Once" mode. */
   readonly runAt: string;
@@ -32,7 +32,11 @@ export type ScheduleDraft = {
   readonly filters: ReadonlyArray<WebhookFilterDraft>;
   /** The filter rows the form opened with. */
   readonly savedFilters: ReadonlyArray<WebhookFilterDraft>;
+  /** A command watcher's stored schedule. This app cannot edit one, so a save keeps it. */
+  readonly watch?: WatchSchedule;
 };
+
+type WatchSchedule = Extract<ScheduledTask["schedule"], { readonly type: "watch" }>;
 
 export const DEFAULT_SCHEDULE: ScheduleDraft = {
   mode: "fixed_time",
@@ -85,6 +89,8 @@ export function scheduleDraftForTask(task: Pick<ScheduledTask, "schedule">): Sch
         filters: webhookFilterDrafts(task.schedule.filters),
         savedFilters: webhookFilterDrafts(task.schedule.filters),
       };
+    case "watch":
+      return { ...DEFAULT_SCHEDULE, mode: "watch", watch: task.schedule };
   }
 }
 
@@ -94,6 +100,12 @@ export function parseIntervalMinutes(value: string): number {
 
 /** The schedule to save, or null when the draft is not a valid schedule. */
 export function scheduleFromDraft(draft: ScheduleDraft): ScheduledTaskUpsertSchedule | null {
+  if (draft.mode === "watch") {
+    if (draft.watch === undefined) return null;
+    // A variable sent by name alone keeps its stored value.
+    const { env, ...watch } = draft.watch;
+    return { ...watch, ...(env === undefined ? {} : { env: env.map(({ name }) => ({ name })) }) };
+  }
   if (draft.mode === "webhook") {
     const maxDeliveryAgeMinutes = parseMaxDeliveryAge(draft.maxDeliveryAgeMinutes);
     if (maxDeliveryAgeMinutes === undefined) return null;
@@ -238,6 +250,11 @@ export function describeSchedule(
   }
   if (task.schedule.type === "interval")
     return formatScheduledTaskInterval(task.schedule.everyMs, resolve);
+  if (task.schedule.type === "watch") {
+    return resolve(
+      msg`Watches every ${{ minutes: Math.round(task.schedule.everyMs / 60_000) }} min`,
+    );
+  }
   const days = task.schedule.weekdays?.length
     ? repeatLabel(task.schedule.weekdays, resolve, locale)
     : resolve(msg("Every day"));

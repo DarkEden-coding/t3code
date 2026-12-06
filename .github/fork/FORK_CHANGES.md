@@ -30,6 +30,8 @@ change: what it does, which upstream files it touches, and what must survive a m
 - Clients: `packages/client-runtime/src/scheduledTaskWatch.ts`, web `ScheduledTaskWatchFields.tsx`
   and `ScheduledTasksSettings.tsx`, mobile `ScheduledTaskWatchFields.tsx`, `ScheduledTaskFormRows.tsx`
   and the scheduled tasks screen; i18n in both apps.
+- `apps/mobile-nitro` (upstream's trial port) can't edit a watch: `scheduledTaskForm.ts` labels it and a
+  save sends the stored schedule back unchanged.
 - Must survive: `scheduled_task_watch_state` is created at runtime by `ensureWatchStateTable`, not a
   numbered migration, so upstream migrations can't collide with it. Keep that call in the
   `ScheduledTaskService` layer. If upstream adds its own watch type, keep the fork's until they are
