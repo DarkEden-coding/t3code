@@ -1487,9 +1487,11 @@ export const layer = Layer.effect(
     ) {
       // A busy thread would collect one copy per change; the next poll still sees what changed.
       if (task.threadId !== null) {
-        const occurrence = yield* queuedOccurrence(task.id, ThreadId.make(task.threadId)).pipe(
-          Effect.orElseSucceed(() => null),
-        );
+        const occurrence = yield* unfinishedOccurrence(
+          task.id,
+          ThreadId.make(task.threadId),
+          scheduledTaskThreadMode(task) === "fresh_session",
+        ).pipe(Effect.orElseSucceed(() => null));
         if (occurrence !== null) return;
       }
       const previous = yield* loadWatchState(task.id);
