@@ -2,6 +2,7 @@ import { isListedThreadLineage } from "@t3tools/contracts";
 
 import { scopedThreadKey } from "../environment/scoped.ts";
 import type { EnvironmentThreadShell } from "./models.ts";
+import { resolveThreadListRowStatus, type ThreadListRowStatusInput } from "./threadStatus.ts";
 
 export type LaunchedThreadShell = Pick<
   EnvironmentThreadShell,
@@ -17,8 +18,28 @@ export type LaunchedThreadShell = Pick<
   | "updatedAt"
 >;
 
-/** How a launched thread reads in its launcher's block; each client maps its own row status. */
+/** How a launched thread reads in its launcher's block. */
 export type LaunchedThreadState = "needs-you" | "working" | "waiting" | "done" | "failed";
+
+/** How a launched thread reads under the pinned thread that launched it. */
+export function classifyLaunchedThread(thread: ThreadListRowStatusInput): LaunchedThreadState {
+  switch (resolveThreadListRowStatus(thread)) {
+    case "approval":
+    case "input":
+    case "request":
+      return "needs-you";
+    case "preparing":
+    case "working":
+      return "working";
+    case "failed":
+    case "limited":
+      return "failed";
+    case "ready":
+      return "done";
+    default:
+      return "waiting";
+  }
+}
 
 export interface LaunchedThreadNode<T> {
   readonly thread: T;
