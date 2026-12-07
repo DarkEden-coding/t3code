@@ -10,6 +10,7 @@ import * as Schema from "effect/Schema";
 import { msg, type Msg } from "gt-react";
 
 import { m, type MessageResolver } from "../i18n/messages";
+import { getFormattingLocale } from "../i18n/runtime";
 import { formatContextWindowTokens } from "../lib/contextWindow";
 
 export type ThreadActionMenuId =
@@ -94,7 +95,9 @@ function buildCompactionMenuItem(
       ? resolve(msg({ context: "automatic context compaction is off" })`Off`)
       : window === ""
         ? resolve(msg("Claude's default"))
-        : resolve(msg`${{ used: formatContextWindowTokens(Number(window)) }} tokens`);
+        : resolve(
+            msg`${{ used: formatContextWindowTokens(Number(window), getFormattingLocale()) }} tokens`,
+          );
   const windows: ReadonlyArray<number> =
     typeof windowOverride === "number" &&
     !AUTO_COMPACT_WINDOW_PRESETS.some((preset) => preset === windowOverride)
