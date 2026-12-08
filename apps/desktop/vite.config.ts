@@ -173,7 +173,8 @@ export default defineConfig({
       entry: ["src/preview-pick-preload.ts"],
       plugins: [pageWorldFunction()],
       deps: {
-        alwaysBundle: (id) => id === "@t3tools/shared/keybindingMatching",
+        // Sandboxed preloads can require only "electron"; one unbundled import kills the preload.
+        alwaysBundle: (id) => id.startsWith("@t3tools/"),
       },
     },
     {

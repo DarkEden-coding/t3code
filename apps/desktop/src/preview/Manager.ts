@@ -1593,11 +1593,12 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
       runFork(handleHumanInput(rawSignal));
     };
     // The preload only reports trusted clicks; the agent's synthesized clicks are trusted too.
+    // Not agentLedPage: the server's own page reads after a load would drop a person's click.
     const composeLink = (event: Electron.IpcMainEvent, rawUrl?: unknown): void => {
       const frame = event.senderFrame;
       if (typeof rawUrl !== "string" || rawUrl.length > COMPOSE_LINK_URL_LIMIT) return;
       if (!isComposeLinkUrl(rawUrl) || frame === null || frame !== wc.mainFrame) return;
-      if (browserHost.agentLedPage(wc)) return;
+      if (browserHost.agentPressedPage(wc)) return;
       runFork(emitComposeLink({ tabId, origin: frame.origin, url: rawUrl }));
     };
     // Chromium navigates the outermost WebContents (the host app) on thumb buttons, even from guest iframes.

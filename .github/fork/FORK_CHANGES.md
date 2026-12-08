@@ -83,14 +83,19 @@ change: what it does, which upstream files it touches, and what must survive a m
   characters. Pages on `localhost`, `127.0.0.1` and `[::1]` are trusted; other origins must be listed
   in Settings › Browser › Message box links (client setting `browserComposeLinkOrigins`, exact origins).
 - Gate: only a trusted click counts, read in a world page script can't reach. Desktop: `PickPreload.ts`
-  cancels the click and sends `preview:compose-link`; `Manager.ts` drops it from subframes or while
-  the agent leads the page, then emits `desktop:preview-compose-link`. Server runtime: `ServerBrowser.ts`
+  cancels the click and sends `preview:compose-link`; `Manager.ts` drops it from subframes or within
+  5 s of the agent's own press on the page (`agentPressedPage`; `agentLedPage` also counts the server's
+  page reads after a load), then emits `desktop:preview-compose-link`. Server runtime: `ServerBrowser.ts`
   installs `COMPOSE_LINK_SCRIPT` and reads it after the controlling viewer's own left click or Enter,
   pushing a `compose` stream message. `t3-compose:` is denied for `window.open` and the openExternal
   prompt (`BrowserSession.ts`), so it never navigates or reaches the OS.
 - Shared parsing and the origin check: `packages/shared/src/composeLink.ts`. Web: `browser/composeLink.ts`
   checks the origin and calls the draft store's new `insertText` (ChatComposer registers a text
   insertion handler next to the context one). Entry points: `ElectronBrowserHost.tsx`, `ServerBrowserSurface.tsx`.
+- Proof on the desktop runtime: `scripts/desktop-compose-link-e2e.ts` (Fork CI) launches the built app,
+  clicks a link in a local thread's tab and in a paired remote environment's tab, and checks each composer.
+  The guest preload must bundle every `@t3tools/*` import (`apps/desktop/vite.config.ts`): a sandboxed
+  preload can only require `electron`, and one unbundled import silently kills the whole preload.
 - Not supported: compose links in subframes, on mobile, or clicked by a web viewer of a desktop-hosted tab
   (the desktop's own composer gets them).
 

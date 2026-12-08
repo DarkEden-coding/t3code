@@ -28,7 +28,7 @@ jobs:
           git fetch --no-tags origin upstream:refs/remotes/origin/upstream
           git fetch --no-tags origin main:refs/remotes/origin/main
       - uses: ./.github/actions/setup-ci-deps
-      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config xvfb gnome-keyring
       - run: vp run --filter @t3tools/desktop ensure:electron
       # Browser tests beside changed web files run in headless Chromium.
       - run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
@@ -36,3 +36,21 @@ jobs:
       # beside the changes (scripts/check-changed.ts). This covers the PR's diff.
       - run: node scripts/check-changed.ts origin/main
       - run: vp run build:desktop
+      # Compose links on the desktop runtime, in a local and a paired remote environment's tab.
+      - name: Click a compose link in the built desktop app
+        timeout-minutes: 5
+        run: |
+          electron=$(node -p "require('./apps/desktop/node_modules/electron')")
+          # Pairing saves credentials to the keyring; GNOME makes Chromium use libsecret. An empty
+          # keyring password would make gnome-keyring prompt, which a headless run cannot answer.
+          export XDG_CURRENT_DESKTOP=GNOME
+          dbus-run-session -- sh -c 'echo -n ci | gnome-keyring-daemon --unlock --components=secrets >/dev/null && \
+            xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/desktop-compose-link-e2e.ts \
+              --executable "$0" --app apps/desktop --remote-server apps/server/dist/bin.mjs \
+              --artifacts-dir "$RUNNER_TEMP/desktop-compose-link-e2e"' "$electron"
+      - name: Upload compose link check
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: desktop-compose-link-e2e
+          path: ${{ runner.temp }}/desktop-compose-link-e2e
