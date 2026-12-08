@@ -197,6 +197,7 @@ const makeHandler = Effect.fnUntraced(function* (browser: ServerBrowser.ServerBr
             case "viewport":
             case "control":
             case "clipboard":
+            case "compose":
             case "download":
             case "fileChooser":
             case "fileChooserClosed":

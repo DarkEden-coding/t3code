@@ -658,6 +658,13 @@ export interface DesktopPreviewOpenLinkEvent {
   background: boolean;
 }
 
+/** A person clicked a `t3-compose:` link; the renderer checks the origin and the text. */
+export interface DesktopPreviewComposeLinkEvent {
+  tabId: string;
+  origin: string;
+  url: string;
+}
+
 export interface DesktopPreviewFindResultEvent {
   tabId: string;
   activeMatchOrdinal: number;
@@ -1438,6 +1445,7 @@ export interface DesktopPreviewBridge {
   onStateChange: (listener: (tabId: string, state: DesktopPreviewTabState) => void) => () => void;
   onPointerEvent: (listener: (event: DesktopPreviewPointerEvent) => void) => () => void;
   onOpenLink: (listener: (event: DesktopPreviewOpenLinkEvent) => void) => () => void;
+  onComposeLink: (listener: (event: DesktopPreviewComposeLinkEvent) => void) => () => void;
   onFindResult: (listener: (event: DesktopPreviewFindResultEvent) => void) => () => void;
 }
 

@@ -1,5 +1,6 @@
 // @effect-diagnostics globalDate:off globalTimers:off - This isolated Electron preload does not run inside an Effect runtime.
 import { ipcRenderer } from "electron";
+import { isComposeLinkUrl } from "@t3tools/shared/composeLink";
 import { matchesKeybindingShortcut } from "@t3tools/shared/keybindingMatching";
 import type {
   DesktopPreviewAnnotationTheme,
@@ -40,6 +41,7 @@ import {
   ANNOTATION_VOICE_EVENT_CHANNEL,
   ANNOTATION_VOICE_STATE_CHANNEL,
   CANCEL_PICK_CHANNEL,
+  COMPOSE_LINK_CHANNEL,
   ELEMENT_PICKED_CHANNEL,
   HUMAN_INPUT_CHANNEL,
   POINTER_DOWN_HOST_CHANNEL,
@@ -221,6 +223,21 @@ const reportHumanKeyInput = (event: KeyboardEvent): void => {
 
 window.addEventListener("pointerdown", reportHumanPointerInput, true);
 window.addEventListener("keydown", reportHumanKeyInput, true);
+
+// Only a trusted click (mouse or Enter on the link) counts; page script can't reach this world.
+// Cancelled here so the scheme is never navigated to; main decides whether to use it.
+const sendComposeLink = (event: MouseEvent): void => {
+  if (!event.isTrusted || event.button !== 0) return;
+  const link = event
+    .composedPath()
+    .find((target): target is HTMLAnchorElement => target instanceof HTMLAnchorElement);
+  const href = link?.href;
+  if (!href || !isComposeLinkUrl(href)) return;
+  event.preventDefault();
+  ipcRenderer.send(COMPOSE_LINK_CHANNEL, href);
+};
+
+window.addEventListener("click", sendComposeLink, true);
 
 // Capture runs before a page can stop the event; the task delay lets every page
 // listener call preventDefault before the host is told the key went unhandled.

@@ -463,6 +463,8 @@ export type ComposerContextInsertionHandler = (
   references: ReadonlyArray<ComposerContextReference>,
 ) => boolean;
 const contextInsertionHandlers = new Map<string, ComposerContextInsertionHandler>();
+export type ComposerTextInsertionHandler = (text: string) => boolean;
+const textInsertionHandlers = new Map<string, ComposerTextInsertionHandler>();
 
 export interface ComposerThreadDraftState {
   prompt: string;
@@ -745,6 +747,12 @@ interface ComposerDraftStoreState {
     threadRef: ComposerThreadTarget,
     handler: ComposerContextInsertionHandler | null,
   ) => (() => void) | undefined;
+  setTextInsertionHandler: (
+    threadRef: ComposerThreadTarget,
+    handler: ComposerTextInsertionHandler | null,
+  ) => (() => void) | undefined;
+  /** At the caret of the thread's mounted composer (focusing it), else appended to its draft. */
+  insertText: (threadRef: ComposerThreadTarget, text: string) => void;
   setReviewComments: (
     threadRef: ComposerThreadTarget,
     comments: ReadonlyArray<ReviewCommentContext>,
@@ -4278,6 +4286,26 @@ const composerDraftStore = create<ComposerDraftStoreState>()(
               contextInsertionHandlers.delete(threadKey);
             }
           };
+        },
+        setTextInsertionHandler: (threadRef, handler) => {
+          const threadKey = resolveComposerDraftKey(get(), threadRef);
+          if (!threadKey) return;
+          if (handler) textInsertionHandlers.set(threadKey, handler);
+          else textInsertionHandlers.delete(threadKey);
+          return () => {
+            if (textInsertionHandlers.get(threadKey) === handler) {
+              textInsertionHandlers.delete(threadKey);
+            }
+          };
+        },
+        insertText: (threadRef, text) => {
+          const threadKey = resolveComposerDraftKey(get(), threadRef);
+          if (!threadKey || textInsertionHandlers.get(threadKey)?.(text)) return;
+          const prompt = get().draftsByThreadKey[threadKey]?.prompt ?? "";
+          get().setPrompt(
+            threadRef,
+            prompt.length === 0 || /\s$/u.test(prompt) ? `${prompt}${text}` : `${prompt} ${text}`,
+          );
         },
         setReviewComments: (threadRef, comments) => {
           const threadKey = resolveComposerDraftKey(get(), threadRef);

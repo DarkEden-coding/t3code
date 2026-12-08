@@ -3541,13 +3541,21 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
       ensureLeadingBoundary: true,
     });
   const insertContextReferencesAtCaretStable = useStableCallback(insertContextReferencesAtCaret);
+  const insertTextAtCaretStable = useStableCallback((text: string) =>
+    insertComposerText(text, "cursor", { ensureLeadingBoundary: true }),
+  );
   const setContextInsertionHandler = useComposerDraftStore(
     (store) => store.setContextInsertionHandler,
   );
+  const setTextInsertionHandler = useComposerDraftStore((store) => store.setTextInsertionHandler);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this composer's context insertion handler in the draft store for the current target
   useEffect(() => {
     return setContextInsertionHandler(composerDraftTarget, insertContextReferencesAtCaretStable);
   }, [composerDraftTarget, insertContextReferencesAtCaretStable, setContextInsertionHandler]);
+  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this composer's text insertion handler in the draft store for the current target
+  useEffect(() => {
+    return setTextInsertionHandler(composerDraftTarget, insertTextAtCaretStable);
+  }, [composerDraftTarget, insertTextAtCaretStable, setTextInsertionHandler]);
 
   // Capture drops before the editor; mention handlers own native propagation and moves.
   const composerMentionDragHandlers = makeComposerMentionDragHandlers({

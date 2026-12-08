@@ -392,6 +392,10 @@
       "types": "./src/relayTracing.ts",
       "import": "./src/relayTracing.ts"
     },
+    "./composeLink": {
+      "types": "./src/composeLink.ts",
+      "import": "./src/composeLink.ts"
+    },
     "./preview": {
       "types": "./src/preview.ts",
       "import": "./src/preview.ts"

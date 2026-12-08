@@ -69,6 +69,7 @@ describe("previewWindowOpenAction", () => {
       "about:srcdoc",
       "devtools://devtools/bundled/inspector.html",
       "filesystem:https://example.com/temporary/page.html",
+      "t3-compose:?text=hi",
       "not a url",
     ]) {
       for (const disposition of ["new-window", "foreground-tab", "background-tab"] as const) {

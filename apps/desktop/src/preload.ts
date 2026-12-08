@@ -2,6 +2,7 @@ import type {
   DesktopBridge,
   DesktopPreviewAnnotationVoiceEvent,
   DesktopPreviewFindResultEvent,
+  DesktopPreviewComposeLinkEvent,
   DesktopPreviewOpenLinkEvent,
   DesktopPreviewPointerEvent,
   DesktopPreviewRecordingInputEvent,
@@ -576,6 +577,15 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       ipcRenderer.on(IpcChannels.PREVIEW_OPEN_LINK_CHANNEL, wrappedListener);
       return () =>
         ipcRenderer.removeListener(IpcChannels.PREVIEW_OPEN_LINK_CHANNEL, wrappedListener);
+    },
+    onComposeLink: (listener) => {
+      const wrappedListener = (_event: Electron.IpcRendererEvent, composeEvent: unknown) => {
+        if (typeof composeEvent !== "object" || composeEvent === null) return;
+        listener(composeEvent as DesktopPreviewComposeLinkEvent);
+      };
+      ipcRenderer.on(IpcChannels.PREVIEW_COMPOSE_LINK_CHANNEL, wrappedListener);
+      return () =>
+        ipcRenderer.removeListener(IpcChannels.PREVIEW_COMPOSE_LINK_CHANNEL, wrappedListener);
     },
     onFindResult: (listener) => {
       const wrappedListener = (_event: Electron.IpcRendererEvent, findEvent: unknown) => {

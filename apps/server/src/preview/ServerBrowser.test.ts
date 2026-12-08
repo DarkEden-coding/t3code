@@ -145,6 +145,7 @@ function makeSession(
           "t3-preview-viewport": 9,
           "t3-preview-title": 11,
           "t3-preview": 1,
+          "t3-preview-compose-link": 13,
         };
         return {
           executionContextId: worldContexts[(input as { worldName: string }).worldName] ?? 7,
@@ -169,6 +170,11 @@ function makeSession(
         const value = frame ? frame.copy : pageCopy;
         if (frame) frame.copy = "";
         else pageCopy = "";
+        return { result: { value } };
+      }
+      if (method === "Runtime.evaluate" && (input as { contextId?: number }).contextId === 13) {
+        const value = composeLink;
+        composeLink = null;
         return { result: { value } };
       }
       if (method === "Runtime.evaluate" && (input as { contextId?: number }).contextId === 9)
@@ -414,6 +420,7 @@ let contextGate: PromiseWithResolvers<void> | null = null;
 let heldStill: (() => Promise<void>) | null = null;
 let pageCopy = "";
 let keyCopy = "";
+let composeLink: { origin: string; url: string } | null = null;
 let focusedFrame: ReturnType<typeof makeFrame> | null = null;
 let contextFailure: Error | null = null;
 let pageSetupFailure: Error | null = null;
@@ -631,6 +638,7 @@ beforeEach(() => {
   initialAuthChallenge = null;
   pageCopy = "";
   keyCopy = "";
+  composeLink = null;
   focusedFrame = null;
   desktopTabs.clear();
   shownDesktopTabs.clear();
@@ -2923,6 +2931,41 @@ it.effect("only the controlling viewer's copy and cut keys reach its clipboard",
       yield* viewer.input({ type: "key", action: "down", key: "c", code: "KeyC", modifiers: 4 });
       expect(yield* clipboard(viewer.output)).toEqual([]);
       expect(yield* clipboard(watcher.output)).toEqual([]);
+    }),
+  ).pipe(Effect.provide(layer)),
+);
+
+it.effect("a compose link is read only after the controlling viewer's own click or Enter", () =>
+  Effect.scoped(
+    Effect.gen(function* () {
+      const { browser, tabId } = yield* ready;
+      const watcher = yield* browser.attachViewer(viewerInput(tabId, false));
+      const viewer = yield* browser.attachViewer(viewerInput(tabId, true));
+      yield* viewer.input({ type: "takeControl" });
+      const composed = (queue: typeof viewer.output) =>
+        Queue.clear(queue).pipe(
+          Effect.map((items) => items.filter((item) => item._tag === "compose")),
+        );
+      const clicked = { origin: "http://127.0.0.1:8767", url: "t3-compose:?text=Re%20LIN-1" };
+      composeLink = clicked;
+      yield* viewer.input({ type: "mouse", action: "down", x: 5, y: 5, button: "left" });
+      yield* viewer.input({ type: "mouse", action: "up", x: 5, y: 5, button: "right" });
+      expect(yield* composed(viewer.output)).toEqual([]);
+      yield* viewer.input({ type: "mouse", action: "up", x: 5, y: 5, button: "left" });
+      expect(yield* composed(viewer.output)).toEqual([{ _tag: "compose", ...clicked }]);
+      composeLink = clicked;
+      yield* viewer.input({ type: "key", action: "down", key: "Enter", code: "Enter" });
+      expect(yield* composed(viewer.output)).toEqual([{ _tag: "compose", ...clicked }]);
+      expect(yield* composed(watcher.output)).toEqual([]);
+      const installs = contexts[0]!.sessions.flatMap((session) =>
+        session.send.mock.calls.filter(
+          ([method]) => method === "Page.addScriptToEvaluateOnNewDocument",
+        ),
+      );
+      expect(installs).toContainEqual([
+        "Page.addScriptToEvaluateOnNewDocument",
+        expect.objectContaining({ worldName: "t3-preview-compose-link" }),
+      ]);
     }),
   ).pipe(Effect.provide(layer)),
 );
