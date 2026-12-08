@@ -1171,7 +1171,7 @@ describe("threads launched by a pinned thread", () => {
       ["Asking", true],
       ["Other", false],
     ]);
-    expect(layout.items[0]?.launched?.live.map((node) => node.thread.title)).toEqual(["Worker"]);
+    expect(layout.items[0]?.launched?.done.map((node) => node.thread.title)).toEqual(["Worker"]);
 
     const listItems = buildThreadListV2ListItems({
       items: layout.items,

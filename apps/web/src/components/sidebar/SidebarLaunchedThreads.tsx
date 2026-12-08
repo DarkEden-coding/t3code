@@ -55,6 +55,7 @@ export function SidebarLaunchedThreads(props: {
   const gt = useGT();
   const [collapsed, setCollapsed] = useLocalStorage(COLLAPSED_KEY, {}, CollapsedSchema);
   const [settledOpen, setSettledOpen] = useState(false);
+  const [doneOpen, setDoneOpen] = useState(false);
   const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<string>>(() => new Set());
   const { group, rootKey } = props;
   const open = collapsed[rootKey] !== true;
@@ -162,11 +163,36 @@ export function SidebarLaunchedThreads(props: {
   const routeOnly = (nodes: ReadonlyArray<LaunchedThreadNode<Thread>>) =>
     nodes.filter((node) => keyOf(node.thread) === props.routeThreadKey);
   const live = open ? group.live : routeOnly(group.live);
-  // With nothing live, the summary already reads "N settled", so opening it lists them.
-  const settledToggle = group.live.length > 0 && group.settled.length > 0;
+  // With nothing live, the summary already reads "N done", so opening it lists them.
+  const doneToggle = group.live.length > 0 && group.done.length > 0;
+  const doneShown = open && (doneOpen || !doneToggle) ? group.done : routeOnly(group.done);
+  // With nothing unsettled, the summary already reads "N settled", so opening it lists them.
+  const settledToggle = group.live.length + group.done.length > 0 && group.settled.length > 0;
   const settled =
     open && (settledOpen || !settledToggle) ? group.settled : routeOnly(group.settled);
   const settledShown = settled.slice(0, SETTLED_ROW_LIMIT);
+
+  const shelfToggle = (shelf: {
+    name: "done" | "settled";
+    expanded: boolean;
+    onToggle: () => void;
+    label: string;
+  }) => (
+    <button
+      type="button"
+      data-sidebar-row={`${stripId}:${shelf.name}`}
+      data-sidebar-parent={stripId}
+      aria-expanded={shelf.expanded}
+      onClick={shelf.onToggle}
+      className="flex h-7 w-full cursor-pointer items-center gap-1 rounded-md ps-6 pe-2.5 text-start text-xs text-secondary-label outline-none hover:bg-sidebar-row-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    >
+      <ChevronRightIcon
+        aria-hidden
+        className={cn("size-3 shrink-0 transition-transform", shelf.expanded && "rotate-90")}
+      />
+      {shelf.label}
+    </button>
+  );
 
   return (
     <li className="list-none" data-testid="sidebar-launched-threads">
@@ -185,22 +211,25 @@ export function SidebarLaunchedThreads(props: {
         <span className="truncate tabular-nums">{parts.join(" · ")}</span>
       </button>
       {live.map((node) => renderNode(node, 0, false))}
-      {open && settledToggle ? (
-        <button
-          type="button"
-          data-sidebar-row={`${stripId}:settled`}
-          data-sidebar-parent={stripId}
-          aria-expanded={settledOpen}
-          onClick={() => setSettledOpen((value) => !value)}
-          className="flex h-7 w-full cursor-pointer items-center gap-1 rounded-md ps-6 pe-2.5 text-start text-xs text-secondary-label outline-none hover:bg-sidebar-row-hover hover:text-foreground focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
-        >
-          <ChevronRightIcon
-            aria-hidden
-            className={cn("size-3 shrink-0 transition-transform", settledOpen && "rotate-90")}
-          />
-          {gt`${{ count: group.settled.length }} settled`}
-        </button>
-      ) : null}
+      {open && doneToggle
+        ? shelfToggle({
+            name: "done",
+            expanded: doneOpen,
+            onToggle: () => setDoneOpen((value) => !value),
+            label: gt({
+              context: "launched threads that finished",
+            })`${{ count: group.done.length }} done`,
+          })
+        : null}
+      {doneShown.map((node) => renderNode(node, 0, false))}
+      {open && settledToggle
+        ? shelfToggle({
+            name: "settled",
+            expanded: settledOpen,
+            onToggle: () => setSettledOpen((value) => !value),
+            label: gt`${{ count: group.settled.length }} settled`,
+          })
+        : null}
       {settledShown.map((node) => renderNode(node, 0, true))}
       {settled.length > settledShown.length ? (
         <div className="h-6 ps-12 text-xs leading-6 text-secondary-label">
