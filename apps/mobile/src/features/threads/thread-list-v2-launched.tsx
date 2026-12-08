@@ -48,6 +48,7 @@ export const ThreadListV2LaunchedBlock = memo(function ThreadListV2LaunchedBlock
   const gt = useGT();
   const m = useMessages();
   const [settledOpen, setSettledOpen] = useState(false);
+  const [doneOpen, setDoneOpen] = useState(false);
   const [expandedKeys, setExpandedKeys] = useState<ReadonlySet<string>>(() => new Set());
   const { group } = props;
   const inset = props.pane === "sidebar" ? "px-3" : "px-5";
@@ -63,7 +64,8 @@ export const ThreadListV2LaunchedBlock = memo(function ThreadListV2LaunchedBlock
     parts.push(gt`${{ count: group.settled.length }} settled`);
   }
   if (parts.length === 0) return null;
-  const settledToggle = group.live.length > 0 && group.settled.length > 0;
+  const doneToggle = group.live.length > 0 && group.done.length > 0;
+  const settledToggle = group.live.length + group.done.length > 0 && group.settled.length > 0;
 
   const renderNode = (node: LaunchedThreadNode<Thread>, depth: number, settled: boolean) => {
     const thread = node.thread;
@@ -132,8 +134,32 @@ export const ThreadListV2LaunchedBlock = memo(function ThreadListV2LaunchedBlock
     );
   };
 
+  const doneShown = props.expanded && (doneOpen || !doneToggle) ? group.done : [];
   const settledShown =
     props.expanded && (settledOpen || !settledToggle) ? group.settled.slice(0, 10) : [];
+
+  const shelfToggle = (shelf: {
+    readonly expanded: boolean;
+    readonly onToggle: () => void;
+    readonly label: string;
+  }) => (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ expanded: shelf.expanded }}
+      className="min-h-11 flex-row items-center gap-1.5 pl-3"
+      onPress={shelf.onToggle}
+      style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+    >
+      <SymbolView
+        name="chevron.right"
+        size={10}
+        tintColorClassName="accent-foreground-muted"
+        style={{ transform: [{ rotate: shelf.expanded ? "90deg" : "0deg" }] }}
+      />
+      <Text className="text-xs text-foreground-muted">{shelf.label}</Text>
+    </Pressable>
+  );
+
   return (
     <View className={cn("pb-1", inset)}>
       <Pressable
@@ -154,25 +180,23 @@ export const ThreadListV2LaunchedBlock = memo(function ThreadListV2LaunchedBlock
         </Text>
       </Pressable>
       {props.expanded ? group.live.map((node) => renderNode(node, 0, false)) : null}
-      {props.expanded && settledToggle ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityState={{ expanded: settledOpen }}
-          className="min-h-11 flex-row items-center gap-1.5 pl-3"
-          onPress={() => setSettledOpen((value) => !value)}
-          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
-        >
-          <SymbolView
-            name="chevron.right"
-            size={10}
-            tintColorClassName="accent-foreground-muted"
-            style={{ transform: [{ rotate: settledOpen ? "90deg" : "0deg" }] }}
-          />
-          <Text className="text-xs text-foreground-muted">
-            {gt`${{ count: group.settled.length }} settled`}
-          </Text>
-        </Pressable>
-      ) : null}
+      {props.expanded && doneToggle
+        ? shelfToggle({
+            expanded: doneOpen,
+            onToggle: () => setDoneOpen((value) => !value),
+            label: gt({
+              context: "launched threads that finished",
+            })`${{ count: group.done.length }} done`,
+          })
+        : null}
+      {doneShown.map((node) => renderNode(node, 0, false))}
+      {props.expanded && settledToggle
+        ? shelfToggle({
+            expanded: settledOpen,
+            onToggle: () => setSettledOpen((value) => !value),
+            label: gt`${{ count: group.settled.length }} settled`,
+          })
+        : null}
       {settledShown.map((node) => renderNode(node, 0, true))}
     </View>
   );

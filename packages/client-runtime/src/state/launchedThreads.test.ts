@@ -28,6 +28,8 @@ function thread(id: string, overrides: Partial<TestThread> = {}): TestThread {
     settledAt: null,
     createdAt: "2026-12-03T10:00:00.000Z",
     updatedAt: "2026-12-03T10:00:00.000Z",
+    latestUserMessageAt: null,
+    latestRun: null,
     state: "working",
     ...overrides,
   };
@@ -102,6 +104,28 @@ describe("groupLaunchedThreads", () => {
     ]);
   });
 
+  it("splits done from live and orders each shelf by latest action", () => {
+    const at = (hour: number) => `2026-12-03T${hour}:00:00.000Z`;
+    const groups = group(
+      [
+        thread("mega"),
+        launched("old-working", "mega", { createdAt: at(15), updatedAt: at(11) }),
+        launched("new-waiting", "mega", { state: "waiting", latestUserMessageAt: at(14) }),
+        launched("old-done", "mega", { state: "done", updatedAt: at(12) }),
+        launched("new-done", "mega", { state: "done", updatedAt: at(13) }),
+        launched("old-settled", "mega", { settledOverride: "settled", settledAt: at(16) }),
+        launched("new-settled", "mega", { settledOverride: "settled", settledAt: at(17) }),
+      ],
+      ["mega"],
+    );
+    const mega = groups.get("local:mega")!;
+    const ids = (nodes: typeof mega.live) => nodes.map((node) => node.thread.id);
+    expect(ids(mega.live)).toEqual(["new-waiting", "old-working"]);
+    expect(ids(mega.done)).toEqual(["new-done", "old-done"]);
+    expect(ids(mega.settled)).toEqual(["new-settled", "old-settled"]);
+    expect(mega.counts).toEqual({ working: 1, waiting: 1, done: 2, failed: 0 });
+  });
+
   it("nests depth 2 and lifts a grandchild that needs you to the root", () => {
     const groups = group(
       [
@@ -114,7 +138,7 @@ describe("groupLaunchedThreads", () => {
     );
     const mega = groups.get("local:mega")!;
     expect(mega.needsYou.map((entry) => entry.id)).toEqual(["tier-1"]);
-    expect(mega.live[0]?.children.map((node) => node.thread.id)).toEqual(["verify-949"]);
+    expect(mega.done[0]?.children.map((node) => node.thread.id)).toEqual(["verify-949"]);
     expect(mega.counts.done).toBe(1);
   });
 

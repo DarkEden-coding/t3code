@@ -1077,6 +1077,7 @@ describe("sidebar threads launched by a pinned thread", () => {
       { ...launched(3, "Release lead"), settledOverride: "settled" as const },
       launched(4, "Verify on debian", { launchedBy: ThreadId.make("thread-3") }),
       threadShell(activeProject.id, 5),
+      launched(6, "Worker busy", { remoteWorking: true }),
     ];
     const routeThreadRef = scopeThreadRef(activeProject.environmentId, threads[5]!.id);
     vi.mocked(useProjects).mockReturnValue([activeProject]);
@@ -1103,11 +1104,15 @@ describe("sidebar threads launched by a pinned thread", () => {
     using stack = new DisposableStack();
     await using screen = await renderLaunched(stack, true);
     const block = screen.getByTestId("sidebar-launched-threads");
-    const strip = block.getByRole("button", { name: "1 done" });
+    const strip = block.getByRole("button", { name: "1 working · 1 done" });
     await expect.element(strip).toHaveAttribute("aria-expanded", "true");
     // The asking worker is a full card above the summary, not a dropdown row.
     expect(screen.getByRole("button", { name: /Worker asking/ }).elements()).toHaveLength(1);
     await expect.element(block.getByText("Worker asking")).not.toBeInTheDocument();
+    // Finished threads fold behind their own row while others are still going.
+    await expect.element(block.getByText("Worker busy")).toBeInTheDocument();
+    await expect.element(block.getByText("Worker finished")).not.toBeInTheDocument();
+    await userEvent.click(block.getByRole("button", { name: "1 done" }));
     // Launched threads leave the regular list; unrelated ones stay.
     expect(screen.getByText("Worker finished").elements()).toHaveLength(1);
     await expect.element(screen.getByText("Thread 5")).toBeInTheDocument();
@@ -1128,6 +1133,7 @@ describe("sidebar threads launched by a pinned thread", () => {
     using stack = new DisposableStack();
     await using screen = await renderLaunched(stack, false);
     await expect.element(screen.getByTestId("sidebar-launched-threads")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "1 done" }));
     expect(screen.getByText("Worker finished").elements()).toHaveLength(2);
   });
 });

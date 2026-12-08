@@ -2,6 +2,7 @@ import { isListedThreadLineage } from "@t3tools/contracts";
 
 import { scopedThreadKey } from "../environment/scoped.ts";
 import type { EnvironmentThreadShell } from "./models.ts";
+import { resolveSettledThreadTimestamp, resolveThreadActivityTimestamp } from "./threadSort.ts";
 import { resolveThreadListRowStatus, type ThreadListRowStatusInput } from "./threadStatus.ts";
 
 export type LaunchedThreadShell = Pick<
@@ -16,6 +17,8 @@ export type LaunchedThreadShell = Pick<
   | "settledAt"
   | "createdAt"
   | "updatedAt"
+  | "latestUserMessageAt"
+  | "latestRun"
 >;
 
 /** How a launched thread reads in its launcher's block. */
@@ -44,15 +47,17 @@ export function classifyLaunchedThread(thread: ThreadListRowStatusInput): Launch
 export interface LaunchedThreadNode<T> {
   readonly thread: T;
   readonly state: LaunchedThreadState;
-  /** The threads this one launched, live first. Threads that need you are not here. */
+  /** The threads this one launched, unsettled first, latest first. Threads that need you are not here. */
   readonly children: ReadonlyArray<LaunchedThreadNode<T>>;
 }
 
 export interface LaunchedThreadGroup<T> {
   /** Threads at any depth below the root that need you, newest first. */
   readonly needsYou: ReadonlyArray<T>;
-  /** Unsettled direct children that don't need you, newest launch first. */
+  /** Unsettled direct children that are working, waiting or failed, latest action first. */
   readonly live: ReadonlyArray<LaunchedThreadNode<T>>;
+  /** Unsettled direct children that finished, latest action first. */
+  readonly done: ReadonlyArray<LaunchedThreadNode<T>>;
   /** Settled direct children, most recently settled first. */
   readonly settled: ReadonlyArray<LaunchedThreadNode<T>>;
   readonly counts: Readonly<Record<Exclude<LaunchedThreadState, "needs-you">, number>>;
@@ -76,10 +81,15 @@ export function launcherKey(thread: LaunchedThreadShell): string | null {
 }
 
 const isSettled = (thread: LaunchedThreadShell) => thread.settledOverride === "settled";
-const newestLaunchFirst = (left: LaunchedThreadShell, right: LaunchedThreadShell) =>
-  right.createdAt.localeCompare(left.createdAt);
-const newestSettledFirst = (left: LaunchedThreadShell, right: LaunchedThreadShell) =>
-  (right.settledAt ?? right.updatedAt).localeCompare(left.settledAt ?? left.updatedAt);
+// The same timestamps the rows' time column shows, so the order matches what reads as recent.
+const timeShown = (thread: LaunchedThreadShell) =>
+  Date.parse(
+    (isSettled(thread)
+      ? resolveSettledThreadTimestamp(thread)
+      : resolveThreadActivityTimestamp(thread)) ?? thread.createdAt,
+  ) || 0;
+const latestFirst = (left: LaunchedThreadShell, right: LaunchedThreadShell) =>
+  timeShown(right) - timeShown(left);
 
 /**
  * The launched-thread block for each root (pinned) thread. Membership follows launches to any
@@ -122,20 +132,19 @@ export function groupLaunchedThreads<T extends LaunchedThreadShell>(input: {
       return nodes.sort(
         (left, right) =>
           Number(isSettled(left.thread)) - Number(isSettled(right.thread)) ||
-          newestLaunchFirst(left.thread, right.thread),
+          latestFirst(left.thread, right.thread),
       );
     };
     const direct = visit(rootKey);
     if (memberKeys.size === 0) continue;
-    const live = direct.filter((node) => !isSettled(node.thread));
+    const unsettled = direct.filter((node) => !isSettled(node.thread));
     const counts = { working: 0, waiting: 0, done: 0, failed: 0 };
-    for (const node of live) if (node.state !== "needs-you") counts[node.state] += 1;
+    for (const node of unsettled) if (node.state !== "needs-you") counts[node.state] += 1;
     groups.set(rootKey, {
       needsYou: needsYou.sort((left, right) => right.updatedAt.localeCompare(left.updatedAt)),
-      live,
-      settled: direct
-        .filter((node) => isSettled(node.thread))
-        .sort((left, right) => newestSettledFirst(left.thread, right.thread)),
+      live: unsettled.filter((node) => node.state !== "done"),
+      done: unsettled.filter((node) => node.state === "done"),
+      settled: direct.filter((node) => isSettled(node.thread)),
       counts,
       memberKeys,
     });
