@@ -28,7 +28,7 @@ jobs:
           git fetch --no-tags origin upstream:refs/remotes/origin/upstream
           git fetch --no-tags origin main:refs/remotes/origin/main
       - uses: ./.github/actions/setup-ci-deps
-      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config xvfb
+      - run: sudo apt-get update && sudo apt-get install -y libsecret-1-dev pkg-config xvfb gnome-keyring
       - run: vp run --filter @t3tools/desktop ensure:electron
       # Browser tests beside changed web files run in headless Chromium.
       - run: node apps/web/node_modules/playwright/cli.js install --with-deps --only-shell chromium
@@ -41,9 +41,12 @@ jobs:
         timeout-minutes: 5
         run: |
           electron=$(node -p "require('./apps/desktop/node_modules/electron')")
-          xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/desktop-compose-link-e2e.ts \
-            --executable "$electron" --app apps/desktop --remote-server apps/server/dist/bin.mjs \
-            --artifacts-dir "$RUNNER_TEMP/desktop-compose-link-e2e"
+          # Pairing saves credentials to the keyring; GNOME makes Chromium use libsecret.
+          export XDG_CURRENT_DESKTOP=GNOME
+          dbus-run-session -- sh -c 'echo -n | gnome-keyring-daemon --unlock --components=secrets >/dev/null && \
+            xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/desktop-compose-link-e2e.ts \
+              --executable "$0" --app apps/desktop --remote-server apps/server/dist/bin.mjs \
+              --artifacts-dir "$RUNNER_TEMP/desktop-compose-link-e2e"' "$electron"
       - name: Upload compose link check
         if: ${{ failure() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
