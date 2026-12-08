@@ -41,9 +41,10 @@ jobs:
         timeout-minutes: 5
         run: |
           electron=$(node -p "require('./apps/desktop/node_modules/electron')")
-          # Pairing saves credentials to the keyring; GNOME makes Chromium use libsecret.
+          # Pairing saves credentials to the keyring; GNOME makes Chromium use libsecret. An empty
+          # keyring password would make gnome-keyring prompt, which a headless run cannot answer.
           export XDG_CURRENT_DESKTOP=GNOME
-          dbus-run-session -- sh -c 'echo -n | gnome-keyring-daemon --unlock --components=secrets >/dev/null && \
+          dbus-run-session -- sh -c 'echo -n ci | gnome-keyring-daemon --unlock --components=secrets >/dev/null && \
             xvfb-run -a -s "-screen 0 1600x1000x24" node scripts/desktop-compose-link-e2e.ts \
               --executable "$0" --app apps/desktop --remote-server apps/server/dist/bin.mjs \
               --artifacts-dir "$RUNNER_TEMP/desktop-compose-link-e2e"' "$electron"
