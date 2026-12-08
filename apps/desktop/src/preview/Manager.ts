@@ -12,6 +12,7 @@ import type {
   DesktopPreviewAnnotationVoiceConfig,
   DesktopPreviewAnnotationVoiceState,
   DesktopPreviewColorScheme,
+  DesktopPreviewComposeLinkEvent,
   DesktopPreviewFavicon,
   DesktopPreviewFindResultEvent,
   DesktopPreviewOpenLinkEvent,
@@ -27,6 +28,11 @@ import type {
   PreviewForwardedShortcut,
   PreviewAutomationLoadError,
 } from "@t3tools/contracts";
+import {
+  COMPOSE_LINK_PROTOCOL,
+  COMPOSE_LINK_URL_LIMIT,
+  isComposeLinkUrl,
+} from "@t3tools/shared/composeLink";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { matchesKeybindingShortcut } from "@t3tools/shared/keybindings";
 import { normalizePreviewUrl } from "@t3tools/shared/preview";
@@ -83,6 +89,7 @@ import {
   ANNOTATION_VOICE_STATE_CHANNEL,
   ANNOTATION_THEME_CHANNEL,
   CANCEL_PICK_CHANNEL,
+  COMPOSE_LINK_CHANNEL,
   ELEMENT_PICKED_CHANNEL,
   HUMAN_INPUT_CHANNEL,
   PAGE_UNHANDLED_SHORTCUT_CHANNEL,
@@ -462,6 +469,8 @@ type PointerEventListener = (event: DesktopPreviewPointerEvent) => Effect.Effect
 
 type OpenLinkListener = (event: DesktopPreviewOpenLinkEvent) => Effect.Effect<void>;
 
+type ComposeLinkListener = (event: DesktopPreviewComposeLinkEvent) => Effect.Effect<void>;
+
 type FindResultListener = (event: DesktopPreviewFindResultEvent) => Effect.Effect<void>;
 
 const PAGE_FIRST_FORWARDED_COMMANDS: ReadonlySet<PreviewForwardedShortcut["command"]> = new Set([
@@ -495,6 +504,7 @@ const IN_PLACE_DENIED_PROTOCOLS = new Set([
   "filesystem:",
   "javascript:",
   "view-source:",
+  COMPOSE_LINK_PROTOCOL,
 ]);
 
 /** Popups bypass will-attach-webview hardening, so they are isolated and sandboxed here. */
@@ -637,6 +647,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
   const listenersRef = yield* Ref.make<ReadonlySet<Listener>>(new Set());
   const pointerEventListenersRef = yield* Ref.make<ReadonlySet<PointerEventListener>>(new Set());
   const openLinkListenersRef = yield* Ref.make<ReadonlySet<OpenLinkListener>>(new Set());
+  const composeLinkListenersRef = yield* Ref.make<ReadonlySet<ComposeLinkListener>>(new Set());
   const findResultListenersRef = yield* Ref.make<ReadonlySet<FindResultListener>>(new Set());
   const recordingInputListenersRef = yield* Ref.make<ReadonlySet<RecordingInputListener>>(
     new Set(),
@@ -905,7 +916,13 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
   });
 
   const deliverEvent = (
-    eventKind: "state-change" | "recording-input" | "pointer-event" | "open-link" | "find-result",
+    eventKind:
+      | "state-change"
+      | "recording-input"
+      | "pointer-event"
+      | "open-link"
+      | "compose-link"
+      | "find-result",
     tabId: string,
     delivery: () => Effect.Effect<void>,
   ) =>
@@ -1575,6 +1592,14 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     const humanInput = (_event: unknown, rawSignal?: unknown): void => {
       runFork(handleHumanInput(rawSignal));
     };
+    // The preload only reports trusted clicks; the agent's synthesized clicks are trusted too.
+    const composeLink = (event: Electron.IpcMainEvent, rawUrl?: unknown): void => {
+      const frame = event.senderFrame;
+      if (typeof rawUrl !== "string" || rawUrl.length > COMPOSE_LINK_URL_LIMIT) return;
+      if (!isComposeLinkUrl(rawUrl) || frame === null || frame !== wc.mainFrame) return;
+      if (browserHost.agentLedPage(wc)) return;
+      runFork(emitComposeLink({ tabId, origin: frame.origin, url: rawUrl }));
+    };
     // Chromium navigates the outermost WebContents (the host app) on thumb buttons, even from guest iframes.
     const beforeMouse = (event: Electron.Event, mouse: Electron.MouseInputEvent): void => {
       // Electron reports thumb buttons as "back" and "forward", which its typings omit.
@@ -1715,6 +1740,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
         wc.off("before-input-event", beforeInput);
         wc.off("before-mouse-event", beforeMouse);
         wc.ipc.off(HUMAN_INPUT_CHANNEL, humanInput);
+        wc.ipc.off(COMPOSE_LINK_CHANNEL, composeLink);
         wc.ipc.off(RECORDING_INPUT_CHANNEL, recordingInput);
         wc.ipc.off(PAGE_UNHANDLED_SHORTCUT_CHANNEL, pageUnhandledShortcut);
         detachPasskeys();
@@ -1735,6 +1761,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
         wc.on("audio-state-changed", audioStateChanged);
         wc.on("found-in-page", foundInPage as never);
         wc.ipc.on(HUMAN_INPUT_CHANNEL, humanInput);
+        wc.ipc.on(COMPOSE_LINK_CHANNEL, composeLink);
         wc.ipc.on(RECORDING_INPUT_CHANNEL, recordingInput);
         wc.ipc.on(PAGE_UNHANDLED_SHORTCUT_CHANNEL, pageUnhandledShortcut);
         detachPasskeys = passkeys.attachGuest(wc);
@@ -3844,6 +3871,16 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
       { discard: true },
     );
   });
+  const emitComposeLink = Effect.fn("PreviewManager.emitComposeLink")(function* (
+    event: DesktopPreviewComposeLinkEvent,
+  ) {
+    const listeners = yield* Ref.get(composeLinkListenersRef);
+    yield* Effect.forEach(
+      listeners,
+      (listener) => deliverEvent("compose-link", event.tabId, () => listener(event)),
+      { discard: true },
+    );
+  });
   const emitFindResult = Effect.fn("PreviewManager.emitFindResult")(function* (
     event: DesktopPreviewFindResultEvent,
   ) {
@@ -3876,6 +3913,7 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
         Ref.set(listenersRef, new Set()),
         Ref.set(pointerEventListenersRef, new Set()),
         Ref.set(openLinkListenersRef, new Set()),
+        Ref.set(composeLinkListenersRef, new Set()),
         Ref.set(findResultListenersRef, new Set()),
         Ref.set(recordingInputListenersRef, new Set()),
       ],
@@ -3929,6 +3967,8 @@ const makeNativeOperations = Effect.fn("PreviewManager.makeOperations")(function
     subscribePointerEvents: (listener: PointerEventListener) =>
       subscribe(pointerEventListenersRef, listener),
     subscribeOpenLinks: (listener: OpenLinkListener) => subscribe(openLinkListenersRef, listener),
+    subscribeComposeLinks: (listener: ComposeLinkListener) =>
+      subscribe(composeLinkListenersRef, listener),
     subscribeFindResults: (listener: FindResultListener) =>
       subscribe(findResultListenersRef, listener),
     subscribeRecordingInputs: (listener: RecordingInputListener) =>
@@ -4208,6 +4248,9 @@ export class PreviewManager extends Context.Service<
     readonly subscribeOpenLinks: (
       listener: OpenLinkListener,
     ) => Effect.Effect<void, never, Scope.Scope>;
+    readonly subscribeComposeLinks: (
+      listener: ComposeLinkListener,
+    ) => Effect.Effect<void, never, Scope.Scope>;
     readonly subscribeFindResults: (
       listener: FindResultListener,
     ) => Effect.Effect<void, never, Scope.Scope>;
@@ -4363,6 +4406,7 @@ export const make = Effect.gen(function* PreviewManagerMake() {
     subscribeStateChanges: operations.subscribeStateChanges,
     subscribePointerEvents: operations.subscribePointerEvents,
     subscribeOpenLinks: operations.subscribeOpenLinks,
+    subscribeComposeLinks: operations.subscribeComposeLinks,
     subscribeFindResults: operations.subscribeFindResults,
     subscribeRecordingInputs: operations.subscribeRecordingInputs,
   });

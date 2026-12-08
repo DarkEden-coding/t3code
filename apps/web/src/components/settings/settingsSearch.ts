@@ -1317,6 +1317,14 @@ const SETTINGS_SEARCH_ITEMS = [
     searchTerms: [msg("address bar duckduckgo google bing brave kagi ecosia custom url")],
   },
   {
+    id: "browser-compose-link-origins",
+    title: msg("Message box links"),
+    to: "/settings/browser",
+    searchTerms: [
+      msg("t3-compose compose links origins trusted pages status board composer insert text"),
+    ],
+  },
+  {
     id: "pull-request-links-open-in-app",
     title: msg("Open pull requests in T3 Code"),
     to: "/settings/diffs",

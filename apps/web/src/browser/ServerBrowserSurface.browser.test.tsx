@@ -1,6 +1,6 @@
 import "~/index.css";
 
-import { EnvironmentId } from "@t3tools/contracts";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import type {
   PreviewStreamControl,
   PreviewStreamEvents,
@@ -56,7 +56,7 @@ async function renderSurface(controller: PreviewStreamControl["controller"]) {
     await render(
       <ServerBrowserSurface
         environmentId={EnvironmentId.make("environment-copy")}
-        threadId="thread-copy"
+        threadId={ThreadId.make("thread-copy")}
         tabId="tab-copy"
         visible
         followSize={false}
@@ -128,7 +128,7 @@ describe("ServerBrowserSurface frames", () => {
     await using _screen = await render(
       <ServerBrowserSurface
         environmentId={EnvironmentId.make("environment-frames")}
-        threadId="thread-frames"
+        threadId={ThreadId.make("thread-frames")}
         tabId="tab-frames"
         visible
         followSize={false}
@@ -163,7 +163,7 @@ describe("ServerBrowserSurface frames", () => {
     await using _screen = await render(
       <ServerBrowserSurface
         environmentId={EnvironmentId.make("environment-hidden")}
-        threadId="thread-hidden"
+        threadId={ThreadId.make("thread-hidden")}
         tabId="tab-hidden"
         visible
         followSize={false}

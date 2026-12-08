@@ -19,6 +19,7 @@ import type {
   EnvironmentId,
   PreviewStreamHostSetup,
   PreviewViewportSetting,
+  ThreadId,
 } from "@t3tools/contracts";
 import {
   type ClipboardEvent,
@@ -44,6 +45,7 @@ import { Menu, MenuPopup, MenuRadioGroup, MenuRadioItem } from "~/components/ui/
 import { toastManager } from "~/components/ui/toast";
 import { thrownErrorMessage } from "@t3tools/client-runtime/errors";
 import { useStableCallback } from "~/hooks/useStableCallback";
+import { insertComposeLink } from "./composeLink";
 import { m } from "~/i18n/messages";
 import { cn } from "~/lib/utils";
 import { refreshPreviewStreamAccess, usePreviewStreamAccess } from "~/state/previewStream";
@@ -194,7 +196,7 @@ function offerDownload(download: PreviewStreamDownload) {
 
 export function ServerBrowserSurface(props: {
   readonly environmentId: EnvironmentId;
-  readonly threadId: string;
+  readonly threadId: ThreadId;
   readonly tabId: string;
   readonly visible: boolean;
   readonly followSize?: boolean;
@@ -538,6 +540,7 @@ export function ServerBrowserSurface(props: {
           if (placed) setAgentCursor(placed);
         },
         onClipboard: (text) => void copyPageText(text),
+        onComposeLink: (link) => insertComposeLink({ environmentId, threadId }, link),
         onDownload: offerDownload,
         onPopup: popupOpened,
         onFileChooser: setFileChooser,

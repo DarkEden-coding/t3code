@@ -131,6 +131,7 @@ export type BrowserDefaultSettings = Pick<
   | "browserSearchEngine"
   | "browserCustomSearchUrl"
   | "browserAutoShowFloatingPreview"
+  | "browserComposeLinkOrigins"
   | "pullRequestLinksOpenInApp"
 >;
 
@@ -179,6 +180,7 @@ export function getChangedBrowserSettingLabels(
     DEFAULT_UNIFIED_SETTINGS.browserAutoShowFloatingPreview
       ? [resolve(msg("Floating preview"))]
       : []),
+    ...(settings.browserComposeLinkOrigins.length > 0 ? [resolve(msg("Message box links"))] : []),
     ...(settings.pullRequestLinksOpenInApp !== DEFAULT_UNIFIED_SETTINGS.pullRequestLinksOpenInApp
       ? [resolve(msg("Open pull requests in T3 Code"))]
       : []),

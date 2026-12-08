@@ -75,6 +75,25 @@ change: what it does, which upstream files it touches, and what must survive a m
 - Must survive: the filter runs on the timeline's final rows, after `useStableRows`, so upstream row
   derivation stays untouched. If upstream adds row kinds, they pass through unchanged.
 
+## Compose links in the browser panel
+
+- A page in a preview tab can link to `t3-compose:?text=<url-encoded text>`. Clicking it (mouse or Enter)
+  puts the text in the composer of the thread that owns the tab: at the caret, or appended to the
+  draft if that composer isn't open, and focuses it. It never sends. Plain text only, up to 2,000
+  characters. Pages on `localhost`, `127.0.0.1` and `[::1]` are trusted; other origins must be listed
+  in Settings › Browser › Message box links (client setting `browserComposeLinkOrigins`, exact origins).
+- Gate: only a trusted click counts, read in a world page script can't reach. Desktop: `PickPreload.ts`
+  cancels the click and sends `preview:compose-link`; `Manager.ts` drops it from subframes or while
+  the agent leads the page, then emits `desktop:preview-compose-link`. Server runtime: `ServerBrowser.ts`
+  installs `COMPOSE_LINK_SCRIPT` and reads it after the controlling viewer's own left click or Enter,
+  pushing a `compose` stream message. `t3-compose:` is denied for `window.open` and the openExternal
+  prompt (`BrowserSession.ts`), so it never navigates or reaches the OS.
+- Shared parsing and the origin check: `packages/shared/src/composeLink.ts`. Web: `browser/composeLink.ts`
+  checks the origin and calls the draft store's new `insertText` (ChatComposer registers a text
+  insertion handler next to the context one). Entry points: `ElectronBrowserHost.tsx`, `ServerBrowserSurface.tsx`.
+- Not supported: compose links in subframes, on mobile, or clicked by a web viewer of a desktop-hosted tab
+  (the desktop's own composer gets them).
+
 ## Fork-only files (always keep the fork's version)
 
 - `.github/workflows/fork-*.yml`, `.github/fork/**`, `scripts/disable-upstream-workflows.sh`

@@ -2,6 +2,7 @@ import { parseScopedThreadKey } from "@t3tools/client-runtime/environment";
 import {
   AuthPreviewOperateScope,
   type DesktopPreviewBridge,
+  type DesktopPreviewComposeLinkEvent,
   type DesktopPreviewOpenLinkEvent,
   type EnvironmentId,
   FILL_PREVIEW_VIEWPORT,
@@ -28,6 +29,7 @@ import { useEnvironmentScope } from "~/state/session";
 import { readPreviewAnnotationTheme } from "./annotationTheme";
 import { useBrowserDefaults } from "./browserDefaults";
 import { useBrowserPointerStore } from "./browserPointerStore";
+import { insertComposeLink } from "./composeLink";
 import { HostedBrowserWebview } from "./HostedBrowserWebview";
 import { openUrlInPreview } from "./openFileInPreview";
 import { rendersServerTabNatively } from "./previewRuntime";
@@ -95,11 +97,15 @@ function startAnnotationThemeSync(preview: DesktopPreviewBridge): () => void {
   };
 }
 
-function openLinkInPreview({ tabId, url, background }: DesktopPreviewOpenLinkEvent): void {
-  const source = hostedBrowserSessions(
+function hostedBrowserSession(runtimeTabId: string) {
+  return hostedBrowserSessions(
     readActivePreviewSessions(),
     appAtomRegistry.get(primaryEnvironmentIdAtom),
-  ).find((session) => session.runtimeTabId === tabId);
+  ).find((session) => session.runtimeTabId === runtimeTabId);
+}
+
+function openLinkInPreview({ tabId, url, background }: DesktopPreviewOpenLinkEvent): void {
+  const source = hostedBrowserSession(tabId);
   if (!source) return;
   void openUrlInPreview({
     threadRef: source.threadRef,
@@ -108,6 +114,11 @@ function openLinkInPreview({ tabId, url, background }: DesktopPreviewOpenLinkEve
     profileId: source.snapshot.profileId,
     background,
   });
+}
+
+function composeLinkFromPreview({ tabId, origin, url }: DesktopPreviewComposeLinkEvent): void {
+  const source = hostedBrowserSession(tabId);
+  if (source) insertComposeLink(source.threadRef, { origin, url });
 }
 
 /** App-lifetime listeners for the desktop preview bridge: annotation theme, agent pointer, links. */
@@ -120,6 +131,7 @@ export function startElectronBrowserHost(): () => void {
       useBrowserPointerStore.getState().apply(event);
     }),
     preview.onOpenLink(openLinkInPreview),
+    preview.onComposeLink(composeLinkFromPreview),
     preview.onTunnelAccessRequest(({ requestId, environmentId }) => {
       void readPreviewTunnelUrl(environmentId).then((url) =>
         preview.resolveTunnelAccess(requestId, url),

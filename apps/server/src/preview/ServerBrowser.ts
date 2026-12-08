@@ -54,6 +54,7 @@ import { AgentScope, agentScopeLauncherScript } from "@t3tools/shared/AgentScope
 import { writeFileStringAtomically } from "@t3tools/shared/atomicWrite";
 import * as HostProcess from "@t3tools/shared/HostProcess";
 import { appLinkUrl } from "@t3tools/shared/appLinks";
+import { COMPOSE_LINK_PROTOCOL, COMPOSE_LINK_URL_LIMIT } from "@t3tools/shared/composeLink";
 import { normalizePreviewUrl } from "@t3tools/shared/preview";
 import { resolvePreviewViewport } from "@t3tools/shared/previewViewport";
 import * as NodeCrypto from "node:crypto";
@@ -342,6 +343,7 @@ export type ServerBrowserViewerOutput =
       readonly editable: boolean;
     }
   | { readonly _tag: "clipboard"; readonly text: string }
+  | { readonly _tag: "compose"; readonly origin: string; readonly url: string }
   | {
       readonly _tag: "pointer";
       readonly phase: "move" | "click";
@@ -742,6 +744,26 @@ const CLIPBOARD_SCRIPT = `(() => {
   globalThis.takeCopy = (since, until) => {
     while (copies.length > 0 && copies[0].at < since) copies.shift();
     return copies[0] && copies[0].at <= until ? copies.shift().text : "";
+  };
+})();`;
+
+const COMPOSE_LINK_WORLD = "t3-preview-compose-link";
+// Page script can neither reach this world nor fake a trusted click. The click is cancelled so the
+// scheme is never navigated to, and the server reads it only after the viewer's own press.
+const COMPOSE_LINK_SCRIPT = `(() => {
+  if (window !== top) return;
+  let last = null;
+  addEventListener("click", (event) => {
+    if (!event.isTrusted || event.button !== 0) return;
+    const href = event.composedPath().find((target) => target instanceof HTMLAnchorElement)?.href;
+    if (!href || href.slice(0, ${COMPOSE_LINK_PROTOCOL.length}).toLowerCase() !== ${JSON.stringify(COMPOSE_LINK_PROTOCOL)}) return;
+    event.preventDefault();
+    last = { at: Date.now(), origin: location.origin, url: href.slice(0, ${COMPOSE_LINK_URL_LIMIT + 1}) };
+  }, true);
+  globalThis.takeComposeLink = (since) => {
+    const taken = last && last.at >= since ? last : null;
+    last = null;
+    return taken;
   };
 })();`;
 
@@ -1482,6 +1504,7 @@ const make = Effect.gen(function* () {
     // precedes this override, so its Sec-CH-UA brands still name HeadlessChrome.
     if (!desktop) await presentAsChrome(cdp, host);
     if (!desktop) await recordCopies(cdp);
+    if (!desktop) await recordComposeLinks(cdp);
     if (!desktop) {
       await page.setViewportSize(fixedViewportSize(tab.setting) ?? UNATTACHED_FILL_VIEWPORT);
     }
@@ -1947,6 +1970,41 @@ const make = Effect.gen(function* () {
       worldName: CLIPBOARD_WORLD,
       runImmediately: true,
     });
+  };
+
+  // After recordCopies, which turns on the Page domain these scripts need.
+  const recordComposeLinks = (cdp: CDPSession) =>
+    cdp.send("Page.addScriptToEvaluateOnNewDocument", {
+      source: COMPOSE_LINK_SCRIPT,
+      worldName: COMPOSE_LINK_WORLD,
+      runImmediately: true,
+    });
+
+  const pushComposeLink = async (tab: ServerTab, viewer: ViewerState, since: number) => {
+    if (tab.desktop) return;
+    const tree = await tab.cdp.send("Page.getFrameTree").catch(() => null);
+    if (!tree) return;
+    const link = await tab.cdp
+      .send("Page.createIsolatedWorld", {
+        frameId: tree.frameTree.frame.id,
+        worldName: COMPOSE_LINK_WORLD,
+      })
+      .then(({ executionContextId }) =>
+        tab.cdp.send("Runtime.evaluate", {
+          contextId: executionContextId,
+          expression: `globalThis.takeComposeLink?.(${since}) ?? null`,
+          returnByValue: true,
+        }),
+      )
+      .then(
+        ({ result }) => result.value as unknown,
+        () => null,
+      );
+    if (typeof link !== "object" || link === null) return;
+    const { origin, url } = link as Record<string, unknown>;
+    if (typeof origin === "string" && typeof url === "string") {
+      viewer.push({ _tag: "compose", origin, url });
+    }
   };
 
   /** Out-of-process frames need their own copy-recording session until target closure. */
@@ -3487,6 +3545,7 @@ const make = Effect.gen(function* () {
         const button = ["none", "left", "middle", "right"].includes(String(message.button))
           ? (message.button as "none" | "left" | "middle" | "right")
           : "none";
+        const releasedAt = Date.now();
         try {
           await session.send("Input.dispatchMouseEvent", {
             type,
@@ -3512,6 +3571,7 @@ const make = Effect.gen(function* () {
             viewer.pressedButtons.set(button, { x: num(message.x), y: num(message.y) });
           else if (action === "up") viewer.pressedButtons.delete(button);
         }
+        if (left && action === "up") await pushComposeLink(tab, viewer, releasedAt);
         const press = left && action === "up" ? viewer.selectPress : null;
         if (press) {
           viewer.selectPress = null;
@@ -3563,6 +3623,8 @@ const make = Effect.gen(function* () {
           ),
         });
         viewer.pressedKeys.set(code || key, { key, code });
+        // Enter on a focused link clicks it.
+        if (key === "Enter") await pushComposeLink(tab, viewer, since);
         if (!copying) return;
         const until = Date.now();
         tab.copyKeyedUntil = until;

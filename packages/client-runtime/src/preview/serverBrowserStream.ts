@@ -230,6 +230,8 @@ export interface PreviewStreamEvents {
   readonly onPointer?: (pointer: PreviewStreamPointer) => void;
   readonly onControl?: (control: PreviewStreamControl) => void;
   readonly onClipboard?: (text: string) => void;
+  /** The viewer clicked a `t3-compose:` link; the client checks the origin and the text. */
+  readonly onComposeLink?: (link: { readonly origin: string; readonly url: string }) => void;
   readonly onDownload?: (download: PreviewStreamDownload) => void;
   readonly onPopup?: (tabId: string) => void;
   readonly onFileChooser?: (chooser: PreviewStreamFileChooser | null) => void;
@@ -345,6 +347,8 @@ export function createPreviewStreamClient(
         tabId,
         options,
         selectedIndex,
+        origin,
+        url,
       } = message as Record<string, unknown>;
       if (type === "hostSetup") {
         hostSetup = decodeHostSetup(event.data);
@@ -391,6 +395,8 @@ export function createPreviewStreamClient(
         events.onPopup?.(tabId);
       } else if (type === "clipboard" && typeof text === "string") {
         events.onClipboard?.(text);
+      } else if (type === "compose" && typeof origin === "string" && typeof url === "string") {
+        events.onComposeLink?.({ origin, url });
       } else if (
         type === "download" &&
         typeof id === "string" &&

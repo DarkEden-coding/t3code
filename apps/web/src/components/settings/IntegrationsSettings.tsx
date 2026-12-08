@@ -37,6 +37,7 @@ import {
   type PreviewViewportSetting,
 } from "@t3tools/contracts";
 import { usePrimaryManagedPolicy } from "~/state/managedPolicy";
+import { parseComposeLinkOrigins } from "@t3tools/shared/composeLink";
 import { isValidSearchUrlTemplate } from "@t3tools/shared/preview";
 import { PREVIEW_VIEWPORT_PRESETS } from "@t3tools/shared/previewViewport";
 import { MoreVertical, Plus as PlusIcon } from "lucide-react";
@@ -827,6 +828,44 @@ function BrowserSearchEngineSetting() {
         />
       ) : null}
     </>
+  );
+}
+
+function BrowserComposeLinkOriginsSetting() {
+  const searchableSetting = useSearchableSetting();
+  const gt = useGT();
+  const origins = useClientSettings((settings) => settings.browserComposeLinkOrigins);
+  const updateSettings = useUpdateScopedSettings();
+
+  return (
+    <SettingsRow
+      {...searchableSetting("browser-compose-link-origins")}
+      devicePreference
+      description={gt`Pages from these origins can add text to the chat's message box when you click their t3-compose: links. Pages on localhost always can. Separate origins with commas.`}
+      resetAction={
+        origins.length > 0 ? (
+          <SettingResetButton
+            ariaLabel={gt`Reset message box link origins to default`}
+            onClick={() => updateSettings({ browserComposeLinkOrigins: [] })}
+          />
+        ) : null
+      }
+      control={
+        <DraftInput
+          nativeInput
+          size="sm"
+          className="w-full sm:w-64"
+          aria-label={gt`Message box link origins`}
+          placeholder="https://host.example.com:8080"
+          autoCapitalize="none"
+          spellCheck={false}
+          value={origins.join(", ")}
+          onCommit={(next) =>
+            updateSettings({ browserComposeLinkOrigins: parseComposeLinkOrigins(next) })
+          }
+        />
+      }
+    />
   );
 }
 
@@ -1691,6 +1730,7 @@ export function BrowserSettingsPanel() {
         </SettingsUnavailableGroup>
         {/* Not desktop-only: web clients search from server-run browser tabs too. */}
         <BrowserSearchEngineSetting />
+        <BrowserComposeLinkOriginsSetting />
         <AdvancedSettings
           targetIds={[
             searchableSetting("browser-default-viewport").id,
