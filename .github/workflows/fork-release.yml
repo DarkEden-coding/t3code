@@ -82,7 +82,7 @@ jobs:
       # The run number is offset by 900000. Fork tags then never collide with upstream
       # tags copied into the fork, and a fork nightly sorts above an upstream nightly
       # from the same day. The extra 10 continues the numbering of the old fork repo
-      # (DarkEden-coding/t3code-old), whose last nightly was 900010.
+      # (ElliotScully/t3code-old), whose last nightly was 900010.
       - name: Resolve nightly version
         id: meta
         if: steps.gate.outputs.skip == 'false'
