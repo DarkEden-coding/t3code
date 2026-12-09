@@ -4,8 +4,8 @@ A T3 Code agent on power-server runs this once a day from a scheduled task. It b
 upstream's newest published nightly. A green push to `main` starts `fork-release.yml`, which builds
 and publishes the fork nightly. Nothing else in GitHub Actions merges or schedules anything.
 
-Work in a dedicated clone with `origin` = `DarkEden-coding/t3code` and `upstream` = `pingdotgg/t3code`.
-`gh` must be signed in as DarkEden-coding.
+Work in a dedicated clone with `origin` = `ElliotScully/t3code` and `upstream` = `pingdotgg/t3code`.
+`gh` must be signed in as ElliotScully.
 
 power-server's Vite+ runs in system-first mode, so `node` is the system's, which is older than the
 pinned one. Start every shell that runs `vp` or `node` with this, from the repo root:
@@ -57,12 +57,12 @@ vp env install "$v" >/dev/null && export PATH="$HOME/.local/share/vite-plus/js_r
      `git log --first-parent --format=%B origin/main..HEAD | grep -i co-authored-by` must print nothing
      (`--first-parent` skips upstream's own commits, many of which have one).
    - `git push origin HEAD:refs/heads/main` (a fast-forward; never force).
-   - `sh scripts/disable-upstream-workflows.sh DarkEden-coding/t3code`. New upstream workflows arrive enabled.
+   - `sh scripts/disable-upstream-workflows.sh ElliotScully/t3code`. New upstream workflows arrive enabled.
    - Find the `Fork release` run for the pushed commit
-     (`gh run list --repo DarkEden-coding/t3code --workflow fork-release.yml --limit 1`) and wait for it:
-     `gh run watch --repo DarkEden-coding/t3code <run id> --exit-status`. It takes about 30 minutes.
+     (`gh run list --repo ElliotScully/t3code --workflow fork-release.yml --limit 1`) and wait for it:
+     `gh run watch --repo ElliotScully/t3code <run id> --exit-status`. It takes about 30 minutes.
      If it fails, report it like a failed merge, with the failing job, step and error lines
-     (`gh run view --repo DarkEden-coding/t3code <run id> --log-failed`). Upstream changes to
+     (`gh run view --repo ElliotScully/t3code <run id> --log-failed`). Upstream changes to
      `release.yml` often need a matching change in `fork-release.yml`.
    - `git checkout main && git merge --ff-only origin/main`, and delete the local sync branch.
 

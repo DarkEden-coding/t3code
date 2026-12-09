@@ -26,4 +26,4 @@ It reuses scheduled task storage, the scheduler tick and the normal run path. Qu
 - Should watcher state live in a numbered migration upstream? The fork creates its table at startup to avoid colliding with upstream migration ids.
 - Is full access the right bar for MCP-created watchers, or should it follow the caller's runtime mode?
 
-Working implementation in a fork, with tests, evals, docs and both clients: https://github.com/DarkEden-coding/t3code/pull/1
+Working implementation in a fork, with tests, evals, docs and both clients: https://github.com/ElliotScully/t3code/pull/1
