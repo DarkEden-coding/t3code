@@ -911,6 +911,7 @@ it.effect.each([
                 ),
             }),
             Layer.mock(SecretRequests.SecretRequests)({}),
+            Layer.mock(CommandWatcher.CommandWatcher)({}),
             Layer.mock(ManagedProjectFolders.ManagedProjectFolders)({
               namedProjectsRoot: "/projects",
               isScratchProject: () => Effect.succeed(false),
