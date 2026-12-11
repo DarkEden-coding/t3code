@@ -58,6 +58,7 @@ import * as RuntimePolicy from "./RuntimePolicy.ts";
 import * as RuntimeRequestService from "./RuntimeRequestService.ts";
 import * as ThreadManagementService from "./ThreadManagementService.ts";
 import * as PeerLinks from "../peer/PeerLinks.ts";
+import * as ProcessRunner from "../processRunner.ts";
 import * as PeerMcpClient from "../peer/PeerMcpClient.ts";
 import * as WorkflowRuntime from "../workflows/WorkflowRuntime.ts";
 import * as ThreadIssueService from "./ThreadIssueService.ts";
@@ -67,7 +68,6 @@ import * as ThreadForkService from "./ThreadForkService.ts";
 import * as TurnItemPositionStore from "./TurnItemPositionStore.ts";
 import * as ScheduledTaskService from "../scheduledTasks/ScheduledTaskService.ts";
 import * as CommandWatcher from "../scheduledTasks/CommandWatcher.ts";
-import * as ProcessRunner from "../processRunner.ts";
 import * as SecretRequests from "../secrets/SecretRequests.ts";
 import * as FeedbackStore from "../feedback/FeedbackStore.ts";
 import * as WorkspaceFolders from "../workspace/WorkspaceFolders.ts";
@@ -356,6 +356,7 @@ const layerScheduledTaskProvided = ScheduledTaskService.layer.pipe(
         Layer.provide(ProcessRunner.layer),
         Layer.provide(layerProjectService),
       ),
+      ProcessRunner.layer,
     ),
   ),
 );

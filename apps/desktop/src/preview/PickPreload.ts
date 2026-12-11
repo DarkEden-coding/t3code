@@ -628,6 +628,11 @@ function startAnnotation(
   const hoverOutline = createBox(PRIMARY, PRIMARY_FILL);
   const marqueeBox = createBox(PRIMARY, PRIMARY_FILL);
   root.append(hoverOutline, marqueeBox);
+  let hoverPoint: PreviewAnnotationPoint | null = null;
+  const clearHoverOutline = (): void => {
+    hoverPoint = null;
+    hoverOutline.style.display = "none";
+  };
 
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute(OVERLAY_ATTRIBUTE, "");
@@ -746,7 +751,7 @@ function startAnnotation(
     ]),
   );
   voiceCancel.className += " h-7 w-7 shrink-0 rounded-full p-0";
-  const voiceFinish = createButton("", "Finish voice input");
+  const voiceFinish = createButton("", "Stop voice input");
   voiceFinish.className +=
     " h-7 w-7 shrink-0 rounded-full border-primary bg-primary p-0 text-primary-foreground hover:bg-primary/90";
   const voiceSkip = createButton("Skip", "Skip transcript cleanup");
@@ -917,7 +922,7 @@ function startAnnotation(
     voiceSkip.hidden = state.phase !== "post-processing";
     voiceFinish.hidden = !active || state.phase === "post-processing";
     voiceFinish.disabled = !recording;
-    voiceFinish.title = recording ? "Finish voice input" : (state.status ?? "Voice input is busy");
+    voiceFinish.title = recording ? "Stop voice input" : (state.status ?? "Voice input is busy");
     if (recording && state.shortcutLabel) voiceFinish.title += ` (${state.shortcutLabel})`;
     voiceFinish.setAttribute("aria-label", voiceFinish.title);
     if (phaseChanged)
@@ -930,12 +935,8 @@ function startAnnotation(
               "path",
               recording
                 ? {
-                    d: "m5 12 4 4L19 6",
-                    fill: "none",
-                    stroke: "currentColor",
-                    "stroke-width": "2",
-                    "stroke-linecap": "round",
-                    "stroke-linejoin": "round",
+                    d: "M9 7h6a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2z",
+                    fill: "currentColor",
                   }
                 : {
                     d: "M12 2a10 10 0 1 0 10 10",
@@ -1059,7 +1060,7 @@ function startAnnotation(
       button.classList.toggle("text-primary", active);
       button.classList.toggle("text-foreground", !active);
     }
-    if (tool !== "select") hoverOutline.style.display = "none";
+    if (tool !== "select") clearHoverOutline();
     if (tool !== "marquee") marqueeBox.style.display = "none";
     document.documentElement.setAttribute("data-t3code-annotation-tool", tool);
   };
@@ -1550,8 +1551,16 @@ function startAnnotation(
   dragHandle.addEventListener("pointerup", onEditorPointerUp);
   dragHandle.addEventListener("pointercancel", onEditorPointerUp);
 
+  // A scroll moves the page under a still pointer without a pointermove.
+  const paintHoverOutline = (): void => {
+    if (hoverPoint === null) return;
+    const target = pickFromPoint(hoverPoint.x, hoverPoint.y);
+    if (target) positionBox(hoverOutline, visibleElementRect(target));
+    else hoverOutline.style.display = "none";
+  };
   const repaint = (): void => {
     for (const target of selected.values()) updateSelectedVisual(target);
+    paintHoverOutline();
     queueEditorLayout();
   };
   const onScroll = (): void => {
@@ -1637,19 +1646,14 @@ function startAnnotation(
     return candidates.length;
   };
 
-  const clearHoverOutline = (): void => {
-    hoverOutline.style.display = "none";
-  };
-
   const onPointerMove = (event: PointerEvent): void => {
     if (isAnnotationNode(event.target as Element)) {
       clearHoverOutline();
       return;
     }
     if (tool === "select" && dragStart === null) {
-      const target = pickFromPoint(event.clientX, event.clientY);
-      if (target) positionBox(hoverOutline, visibleElementRect(target));
-      else clearHoverOutline();
+      hoverPoint = { x: event.clientX, y: event.clientY };
+      paintHoverOutline();
       return;
     }
     clearHoverOutline();
@@ -1946,7 +1950,7 @@ function startAnnotation(
         };
         editor.style.display = "none";
         toolbar.style.display = "none";
-        hoverOutline.style.display = "none";
+        clearHoverOutline();
         const screenshotRect = unionRects([
           ...elements.map((target) => target.rect),
           ...submittedRegions.map((region) => region.rect),
